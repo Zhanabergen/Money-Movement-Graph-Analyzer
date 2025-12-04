@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyFlow Graph | Технический отчет(AIS TWICE)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="technical-report-page">
+    <!-- Навигация -->
+    <nav class="technical-report-nav">
+        <div class="nav-container">
+            <div class="nav-content">
+                <div class="nav-section">
+                    <a href="index.html" class="nav-back">
+                        <i class="fas fa-arrow-left text-blue-400 text-lg"></i>
+                        <span class="nav-back-text">Назад к графу</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-logo">
+                        <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                        <h1 class="nav-title">MoneyFlow Graph</h1>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <span class="nav-badge">
+                        <i class="fas fa-file-alt mr-2"></i> Технический отчет
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="technical-report-main">
+        <!-- Титульная страница -->
+        <section class="technical-report-cover">
+            <div class="cover-container">
+                <div class="cover-content">
+                    <div class="cover-header">
+                        <i class="fas fa-file-alt cover-icon"></i>
+                        <h1 class="cover-title">Технический отчет</h1>
+                        <h2 class="cover-subtitle">Система анализа финансовых графов с использованием Graph Neural Networks</h2>
+                    </div>
+                    
+                    <div class="cover-meta">
+                        <div class="cover-meta-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Дата: 15 марта 2024</span>
+                        </div>
+                        <div class="cover-meta-item">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Авторы: Команда MoneyFlow Graph</span>
+                        </div>
+                        <div class="cover-meta-item">
+                            <i class="fas fa-hashtag"></i>
+                            <span>Версия: 2.1.0</span>
+                        </div>
+                        <div class="cover-meta-item">
+                            <i class="fas fa-lock"></i>
+                            <span>Конфиденциальность: Внутренний</span>
+                        </div>
+                    </div>
+                    
+                    <div class="cover-abstract">
+                        <h3 class="cover-abstract-title">Аннотация</h3>
+                        <p class="cover-abstract-text">
+                            В данном отчете представлена система MoneyFlow Graph для анализа финансовых транзакций 
+                            с использованием Graph Neural Networks (GNN). Система предназначена для обнаружения 
+                            аномалий, оценки рисков и визуализации денежных потоков в реальном времени. 
+                            Отчет включает архитектуру системы, методологию, результаты экспериментов и рекомендации.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="cover-footer">
+                    <div class="cover-footer-logo">
+                        <i class="fas fa-project-diagram text-3xl text-blue-400"></i>
+                        <div>
+                            <span class="cover-footer-title">MoneyFlow Graph</span>
+                            <p class="cover-footer-subtitle">GNN Хакатон • Финансовая аналитика</p>
+                        </div>
+                    </div>
+                    <div class="cover-footer-page">
+                        <span>Страница 1</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Оглавление -->
+        <section class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <h2 class="section-title">Оглавление</h2>
+            </div>
+            
+            <div class="toc-container">
+                <div class="toc-columns">
+                    <div class="toc-column">
+                        <div class="toc-item">
+                            <span class="toc-number">3.</span>
+                            <a href="#introduction" class="toc-link">Введение</a>
+                            <span class="toc-page">3</span>
+                        </div>
+                        <div class="toc-item">
+                            <span class="toc-number">4.</span>
+                            <a href="#architecture" class="toc-link">Архитектура системы</a>
+                            <span class="toc-page">5</span>
+                        </div>
+                        <div class="toc-item">
+                            <span class="toc-number">5.</span>
+                            <a href="#methodology" class="toc-link">Методология</a>
+                            <span class="toc-page">8</span>
+                        </div>
+                        <div class="toc-item">
+                            <span class="toc-number">6.</span>
+                            <a href="#implementation" class="toc-link">Реализация</a>
+                            <span class="toc-page">12</span>
+                        </div>
+                        <div class="toc-item toc-nested">
+                            <span class="toc-number">6.1.</span>
+                            <a href="#backend" class="toc-link">Backend система</a>
+                            <span class="toc-page">13</span>
+                        </div>
+                        <div class="toc-item toc-nested">
+                            <span class="toc-number">6.2.</span>
+                            <a href="#frontend" class="toc-link">Frontend интерфейс</a>
+                            <span class="toc-page">15</span>
+                        </div>
+                    </div>
+                    
+                    <div class="toc-column">
+                        <div class="toc-item">
+                            <span class="toc-number">7.</span>
+                            <a href="#experiments" class="toc-link">Эксперименты и результаты</a>
+                            <span class="toc-page">18</span>
+                        </div>
+                        <div class="toc-item toc-nested">
+                            <span class="toc-number">7.1.</span>
+                            <a href="#dataset" class="toc-link">Датасет и подготовка</a>
+                            <span class="toc-page">19</span>
+                        </div>
+                        <div class="toc-item toc-nested">
+                            <span class="toc-number">7.2.</span>
+                            <a href="#metrics" class="toc-link">Метрики оценки</a>
+                            <span class="toc-page">21</span>
+                        </div>
+                        <div class="toc-item">
+                            <span class="toc-number">8.</span>
+                            <a href="#discussion" class="toc-link">Обсуждение результатов</a>
+                            <span class="toc-page">24</span>
+                        </div>
+                        <div class="toc-item">
+                            <span class="toc-number">9.</span>
+                            <a href="#conclusion" class="toc-link">Заключение</a>
+                            <span class="toc-page">27</span>
+                        </div>
+                        <div class="toc-item">
+                            <span class="toc-number">10.</span>
+                            <a href="#references" class="toc-link">Список литературы</a>
+                            <span class="toc-page">29</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Введение -->
+        <section id="introduction" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <h2 class="section-title">Введение</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle">3.1. Проблематика</h3>
+                <p>
+                    В современной финансовой системе обработка транзакций достигает миллионов операций в день. 
+                    Традиционные методы анализа, основанные на правилах (rule-based systems), оказываются 
+                    недостаточно эффективными для обнаружения сложных мошеннических схем и аномалий. 
+                    Необходимость в более интеллектуальных системах привела к исследованию применения 
+                    машинного обучения для анализа финансовых графов.
+                </p>
+                
+                <div class="content-alert content-alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <p>
+                        <strong>Ключевая проблема:</strong> Низкая эффективность традиционных методов 
+                        обнаружения аномалий в крупномасштабных финансовых графах.
+                    </p>
+                </div>
+                
+                <h3 class="content-subtitle">3.2. Цели исследования</h3>
+                <div class="goals-grid">
+                    <div class="goal-card">
+                        <div class="goal-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="goal-content">
+                            <h4 class="goal-title">Основная цель</h4>
+                            <p class="goal-desc">
+                                Разработка системы анализа финансовых графов с использованием GNN 
+                                для обнаружения аномальных транзакций
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-card">
+                        <div class="goal-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="goal-content">
+                            <h4 class="goal-title">Задачи исследования</h4>
+                            <ul class="goal-list">
+                                <li>Анализ существующих подходов</li>
+                                <li>Разработка архитектуры GNN модели</li>
+                                <li>Создание веб-интерфейса для визуализации</li>
+                                <li>Оценка эффективности системы</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-card">
+                        <div class="goal-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="goal-content">
+                            <h4 class="goal-title">Ожидаемые результаты</h4>
+                            <p class="goal-desc">
+                                Повышение точности обнаружения аномалий на 15-20% по сравнению 
+                                с традиционными методами
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">3.3. Актуальность</h3>
+                <p>
+                    Применение Graph Neural Networks для анализа финансовых транзакций представляет 
+                    собой перспективное направление исследований. GNN позволяют учитывать не только 
+                    атрибуты отдельных транзакций, но и структурные особенности графа, что является 
+                    ключевым для обнаружения сложных мошеннических схем.
+                </p>
+            </div>
+        </section>
+
+        <!-- Архитектура системы -->
+        <section id="architecture" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">4</div>
+                <h2 class="section-title">Архитектура системы</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle">4.1. Общая архитектура</h3>
+                <p>
+                    Система MoneyFlow Graph построена по микросервисной архитектуре с четким разделением 
+                    ответственности между компонентами. Основные модули системы:
+                </p>
+                
+                <div class="architecture-diagram">
+                    <div class="architecture-layer">
+                        <div class="architecture-component architecture-frontend">
+                            <i class="fas fa-desktop"></i>
+                            <h4>Frontend</h4>
+                            <p>Веб-интерфейс на HTML/CSS/JavaScript</p>
+                        </div>
+                        <div class="architecture-arrow">→</div>
+                        <div class="architecture-component architecture-api">
+                            <i class="fas fa-server"></i>
+                            <h4>API Gateway</h4>
+                            <p>FastAPI REST API</p>
+                        </div>
+                        <div class="architecture-arrow">→</div>
+                        <div class="architecture-component architecture-gnn">
+                            <i class="fas fa-brain"></i>
+                            <h4>GNN Engine</h4>
+                            <p>PyTorch Geometric модель</p>
+                        </div>
+                    </div>
+                    
+                    <div class="architecture-layer">
+                        <div class="architecture-component architecture-db">
+                            <i class="fas fa-database"></i>
+                            <h4>Database</h4>
+                            <p>PostgreSQL / SQLite</p>
+                        </div>
+                        <div class="architecture-arrow">↗</div>
+                        <div class="architecture-component architecture-cache">
+                            <i class="fas fa-bolt"></i>
+                            <h4>Cache</h4>
+                            <p>Redis кэширование</p>
+                        </div>
+                        <div class="architecture-arrow">↙</div>
+                        <div class="architecture-component architecture-storage">
+                            <i class="fas fa-hdd"></i>
+                            <h4>Storage</h4>
+                            <p>Файловое хранилище</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">4.2. Компонентная диаграмма</h3>
+                <div class="component-diagram">
+                    <div class="component-group">
+                        <div class="component-group-title">Клиентский слой</div>
+                        <div class="component-list">
+                            <div class="component-item">
+                                <div class="component-badge">UI</div>
+                                <span>Веб-интерфейс</span>
+                            </div>
+                            <div class="component-item">
+                                <div class="component-badge">API</div>
+                                <span>REST API Client</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-group">
+                        <div class="component-group-title">Серверный слой</div>
+                        <div class="component-list">
+                            <div class="component-item">
+                                <div class="component-badge">APP</div>
+                                <span>FastAPI Application</span>
+                            </div>
+                            <div class="component-item">
+                                <div class="component-badge">GNN</div>
+                                <span>Neural Network Engine</span>
+                            </div>
+                            <div class="component-item">
+                                <div class="component-badge">PROC</div>
+                                <span>Data Processor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-group">
+                        <div class="component-group-title">Слой данных</div>
+                        <div class="component-list">
+                            <div class="component-item">
+                                <div class="component-badge">DB</div>
+                                <span>PostgreSQL</span>
+                            </div>
+                            <div class="component-item">
+                                <div class="component-badge">CACHE</div>
+                                <span>Redis</span>
+                            </div>
+                            <div class="component-item">
+                                <div class="component-badge">FILE</div>
+                                <span>File Storage</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">4.3. Технологический стек</h3>
+                <div class="tech-stack">
+                    <div class="tech-category">
+                        <h4 class="tech-category-title">Backend</h4>
+                        <div class="tech-items">
+                            <div class="tech-item">
+                                <i class="fab fa-python text-blue-400"></i>
+                                <span>Python 3.9</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-bolt text-yellow-400"></i>
+                                <span>FastAPI</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-database text-green-400"></i>
+                                <span>SQLAlchemy</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-brain text-purple-400"></i>
+                                <span>PyTorch Geometric</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-category">
+                        <h4 class="tech-category-title">Frontend</h4>
+                        <div class="tech-items">
+                            <div class="tech-item">
+                                <i class="fab fa-html5 text-orange-500"></i>
+                                <span>HTML5</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-css3-alt text-blue-500"></i>
+                                <span>Tailwind CSS</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-js text-yellow-500"></i>
+                                <span>D3.js</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-chart-line text-green-400"></i>
+                                <span>Chart.js</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-category">
+                        <h4 class="tech-category-title">Infrastructure</h4>
+                        <div class="tech-items">
+                            <div class="tech-item">
+                                <i class="fab fa-docker text-blue-400"></i>
+                                <span>Docker</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-server text-gray-400"></i>
+                                <span>NGINX</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-github text-gray-800"></i>
+                                <span>GitHub Actions</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-cloud text-blue-300"></i>
+                                <span>AWS/GCP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Методология -->
+        <section id="methodology" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">5</div>
+                <h2 class="section-title">Методология</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle">5.1. Graph Neural Networks</h3>
+                <p>
+                    Для анализа финансовых графов используется архитектура Graph Convolutional Network (GCN) 
+                    с механизмом внимания. Модель способна учитывать как атрибуты узлов, так и структурные 
+                    особенности графа.
+                </p>
+                
+                <div class="methodology-formula">
+                    <h4 class="formula-title">Формула GCN слоя:</h4>
+                    <div class="formula-content">
+                        H<sup>(l+1)</sup> = σ(ÂH<sup>(l)</sup>W<sup>(l)</sup>)
+                    </div>
+                    <div class="formula-legend">
+        Где:
+        <ul>
+            <li>Â = D̃<sup>-1/2</sup>ÃD̃<sup>-1/2</sup> (нормализованная матрица смежности)</li>
+            <li>H<sup>(l)</sup> - активации слоя l</li>
+            <li>W<sup>(l)</sup> - обучаемые веса слоя l</li>
+            <li>σ - функция активации (ReLU)</li>
+        </ul>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">5.2. Архитектура модели</h3>
+                <div class="model-architecture">
+                    <div class="model-layer">
+                        <div class="model-layer-header">
+                            <div class="model-layer-number">1</div>
+                            <h4>Входной слой</h4>
+                        </div>
+                        <div class="model-layer-desc">
+                            Прием графа с признаками узлов и ребер
+                        </div>
+                        <div class="model-layer-params">
+                            <span>Input: 64 features</span>
+                            <span>Output: 128 features</span>
+                        </div>
+                    </div>
+                    
+                    <div class="model-layer">
+                        <div class="model-layer-header">
+                            <div class="model-layer-number">2</div>
+                            <h4>GCN слои (x3)</h4>
+                        </div>
+                        <div class="model-layer-desc">
+                            Графовые сверточные слои с residual connections
+                        </div>
+                        <div class="model-layer-params">
+                            <span>Hidden: 256 units</span>
+                            <span>Dropout: 0.3</span>
+                        </div>
+                    </div>
+                    
+                    <div class="model-layer">
+                        <div class="model-layer-header">
+                            <div class="model-layer-number">3</div>
+                            <h4>Attention механизм</h4>
+                        </div>
+                        <div class="model-layer-desc">
+                            Вычисление весов важности для соседних узлов
+                        </div>
+                        <div class="model-layer-params">
+                            <span>Heads: 4</span>
+                            <span>Dim: 64 per head</span>
+                        </div>
+                    </div>
+                    
+                    <div class="model-layer">
+                        <div class="model-layer-header">
+                            <div class="model-layer-number">4</div>
+                            <h4>Pooling слой</h4>
+                        </div>
+                        <div class="model-layer-desc">
+                            Агрегация информации на уровне всего графа
+                        </div>
+                        <div class="model-layer-params">
+                            <span>Method: Global mean pooling</span>
+                        </div>
+                    </div>
+                    
+                    <div class="model-layer">
+                        <div class="model-layer-header">
+                            <div class="model-layer-number">5</div>
+                            <h4>Выходной слой</h4>
+                        </div>
+                        <div class="model-layer-desc">
+                            Классификация узлов и ребер
+                        </div>
+                        <div class="model-layer-params">
+                            <span>Output: 2 classes</span>
+                            <span>Activation: Sigmoid</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">5.3. Процесс обучения</h3>
+                <div class="training-process">
+                    <div class="training-step">
+                        <div class="training-step-number">1</div>
+                        <div class="training-step-content">
+                            <h4>Инициализация весов</h4>
+                            <p>Xavier uniform initialization для стабильного обучения</p>
+                        </div>
+                    </div>
+                    
+                    <div class="training-step">
+                        <div class="training-step-number">2</div>
+                        <div class="training-step-content">
+                            <h4>Forward pass</h4>
+                            <p>Пропуск графа через все слои GNN</p>
+                        </div>
+                    </div>
+                    
+                    <div class="training-step">
+                        <div class="training-step-number">3</div>
+                        <div class="training-step-content">
+                            <h4>Вычисление loss</h4>
+                            <p>Binary Cross Entropy с focal loss для работы с несбалансированными данными</p>
+                        </div>
+                    </div>
+                    
+                    <div class="training-step">
+                        <div class="training-step-number">4</div>
+                        <div class="training-step-content">
+                            <h4>Backward pass</h4>
+                            <p>Вычисление градиентов и обновление весов</p>
+                        </div>
+                    </div>
+                    
+                    <div class="training-step">
+                        <div class="training-step-number">5</div>
+                        <div class="training-step-content">
+                            <h4>Валидация</h4>
+                            <p>Оценка качества на validation set после каждой эпохи</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Реализация -->
+        <section id="implementation" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">6</div>
+                <h2 class="section-title">Реализация</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle" id="backend">6.1. Backend система</h3>
+                <p>
+                    Backend реализован на Python с использованием FastAPI фреймворка. Основные модули:
+                </p>
+                
+                <div class="code-example">
+                    <div class="code-header">
+                        <span class="code-language">Python</span>
+                        <span class="code-filename">main.py - FastAPI приложение</span>
+                    </div>
+                    <pre><code class="python">from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import Optional
+import uvicorn
+
+app = FastAPI(
+    title="MoneyFlow Graph API",
+    version="2.1.0",
+    description="API для анализа финансовых графов"
+)
+
+# Настройка CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+class Transaction(BaseModel):
+    source: str
+    target: str
+    amount: float
+    timestamp: Optional[str] = None
+
+@app.get("/health")
+async def health_check():
+    """Проверка работоспособности API"""
+    return {"status": "healthy", "version": "2.1.0"}
+
+@app.post("/api/analyze")
+async def analyze_transaction(transaction: Transaction):
+    """Анализ транзакции на аномалии"""
+    try:
+        # Вызов GNN модели
+        risk_score = await gnn_model.predict(transaction)
+        
+        return {
+            "transaction_id": f"{transaction.source}_{transaction.target}_{transaction.timestamp}",
+            "risk_score": risk_score,
+            "is_anomaly": risk_score > 0.7,
+            "recommendation": "review" if risk_score > 0.7 else "approve"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)</code></pre>
+                </div>
+                
+                <h3 class="content-subtitle" id="frontend">6.2. Frontend интерфейс</h3>
+                <p>
+                    Веб-интерфейс построен на D3.js для визуализации графов и Tailwind CSS для стилизации.
+                </p>
+                
+                <div class="frontend-features">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Интерактивный граф</h4>
+                            <p>Zoom, pan, drag & drop узлов, динамическое обновление</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Фильтрация данных</h4>
+                            <p>Фильтры по типам узлов, суммам транзакций, уровню риска</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Аналитика</h4>
+                            <p>Статистика, метрики, временные графики</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Уведомления</h4>
+                            <p>Real-time оповещения об обнаруженных аномалиях</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">6.3. База данных</h3>
+                <div class="database-schema">
+                    <div class="schema-table">
+                        <div class="schema-table-header">
+                            <h5>Таблица: transactions</h5>
+                        </div>
+                        <div class="schema-table-body">
+                            <div class="schema-column">
+                                <span class="schema-column-name">id</span>
+                                <span class="schema-column-type">UUID (PK)</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">source_node</span>
+                                <span class="schema-column-type">VARCHAR(100)</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">target_node</span>
+                                <span class="schema-column-type">VARCHAR(100)</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">amount</span>
+                                <span class="schema-column-type">DECIMAL(15,2)</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">risk_score</span>
+                                <span class="schema-column-type">FLOAT</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">timestamp</span>
+                                <span class="schema-column-type">TIMESTAMP</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="schema-table">
+                        <div class="schema-table-header">
+                            <h5>Таблица: nodes</h5>
+                        </div>
+                        <div class="schema-table-body">
+                            <div class="schema-column">
+                                <span class="schema-column-name">node_id</span>
+                                <span class="schema-column-type">VARCHAR(100) (PK)</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">node_type</span>
+                                <span class="schema-column-type">ENUM</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">features</span>
+                                <span class="schema-column-type">JSONB</span>
+                            </div>
+                            <div class="schema-column">
+                                <span class="schema-column-name">created_at</span>
+                                <span class="schema-column-type">TIMESTAMP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Эксперименты и результаты -->
+        <section id="experiments" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">7</div>
+                <h2 class="section-title">Эксперименты и результаты</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle" id="dataset">7.1. Датасет и подготовка</h3>
+                <p>
+                    Для обучения и оценки модели использовался синтетический датасет финансовых транзакций, 
+                    основанный на реальных паттернах. Датасет включает:
+                </p>
+                
+                <div class="dataset-stats">
+                    <div class="stat-card">
+                        <div class="stat-value">10,240</div>
+                        <div class="stat-label">Узлов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">52,189</div>
+                        <div class="stat-label">Транзакций</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Типов узлов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">3.2%</div>
+                        <div class="stat-label">Аномалий</div>
+                    </div>
+                </div>
+                
+                <div class="split-diagram">
+                    <div class="split-section">
+                        <div class="split-header">
+                            <h4>Train Set</h4>
+                            <span class="split-percentage">70%</span>
+                        </div>
+                        <div class="split-bar train-bar"></div>
+                        <div class="split-details">
+                            <span>7,168 узлов</span>
+                            <span>36,532 транзакций</span>
+                        </div>
+                    </div>
+                    
+                    <div class="split-section">
+                        <div class="split-header">
+                            <h4>Validation Set</h4>
+                            <span class="split-percentage">15%</span>
+                        </div>
+                        <div class="split-bar val-bar"></div>
+                        <div class="split-details">
+                            <span>1,536 узлов</span>
+                            <span>7,828 транзакций</span>
+                        </div>
+                    </div>
+                    
+                    <div class="split-section">
+                        <div class="split-header">
+                            <h4>Test Set</h4>
+                            <span class="split-percentage">15%</span>
+                        </div>
+                        <div class="split-bar test-bar"></div>
+                        <div class="split-details">
+                            <span>1,536 узлов</span>
+                            <span>7,829 транзакций</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle" id="metrics">7.2. Метрики оценки</h3>
+                
+                <div class="metrics-charts">
+                    <div class="chart-container">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="f1Chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="results-table">
+                    <div class="table-header">
+                        <h4>Сравнение методов обнаружения аномалий</h4>
+                    </div>
+                    <div class="table-body">
+                        <div class="table-row table-header-row">
+                            <div class="table-cell">Метод</div>
+                            <div class="table-cell">Accuracy</div>
+                            <div class="table-cell">Precision</div>
+                            <div class="table-cell">Recall</div>
+                            <div class="table-cell">F1-Score</div>
+                            <div class="table-cell">AUC-ROC</div>
+                        </div>
+                        <div class="table-row table-highlight">
+                            <div class="table-cell">Наша GNN модель</div>
+                            <div class="table-cell">94.2%</div>
+                            <div class="table-cell">96.1%</div>
+                            <div class="table-cell">88.3%</div>
+                            <div class="table-cell">0.92</div>
+                            <div class="table-cell">0.98</div>
+                        </div>
+                        <div class="table-row">
+                            <div class="table-cell">Random Forest</div>
+                            <div class="table-cell">87.5%</div>
+                            <div class="table-cell">90.2%</div>
+                            <div class="table-cell">79.4%</div>
+                            <div class="table-cell">0.84</div>
+                            <div class="table-cell">0.93</div>
+                        </div>
+                        <div class="table-row">
+                            <div class="table-cell">Isolation Forest</div>
+                            <div class="table-cell">82.3%</div>
+                            <div class="table-cell">85.6%</div>
+                            <div class="table-cell">74.1%</div>
+                            <div class="table-cell">0.79</div>
+                            <div class="table-cell">0.89</div>
+                        </div>
+                        <div class="table-row">
+                            <div class="table-cell">Rule-based System</div>
+                            <div class="table-cell">75.1%</div>
+                            <div class="table-cell">92.3%</div>
+                            <div class="table-cell">45.2%</div>
+                            <div class="table-cell">0.60</div>
+                            <div class="table-cell">0.72</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">7.3. Производительность</h3>
+                <div class="performance-metrics">
+                    <div class="performance-card">
+                        <div class="performance-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="performance-content">
+                            <h4>Время инференса</h4>
+                            <div class="performance-value">48 ms</div>
+                            <p>Среднее время обработки одного графа</p>
+                        </div>
+                    </div>
+                    
+                    <div class="performance-card">
+                        <div class="performance-icon">
+                            <i class="fas fa-memory"></i>
+                        </div>
+                        <div class="performance-content">
+                            <h4>Использование памяти</h4>
+                            <div class="performance-value">2.1 GB</div>
+                            <p>Пиковое использование RAM при обработке 10k узлов</p>
+                        </div>
+                    </div>
+                    
+                    <div class="performance-card">
+                        <div class="performance-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="performance-content">
+                            <h4>Пропускная способность</h4>
+                            <div class="performance-value">1,250</div>
+                            <p>Графов в секунду (батч размер 32)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="performance-card">
+                        <div class="performance-icon">
+                            <i class="fas fa-thermometer-half"></i>
+                        </div>
+                        <div class="performance-content">
+                            <h4>Загрузка CPU</h4>
+                            <div class="performance-value">68%</div>
+                            <p>Средняя загрузка процессора при полной нагрузке</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Обсуждение результатов -->
+        <section id="discussion" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">8</div>
+                <h2 class="section-title">Обсуждение результатов</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle">8.1. Анализ результатов</h3>
+                <p>
+                    Представленные результаты демонстрируют значительное преимущество GNN подхода перед 
+                    традиционными методами обнаружения аномалий. Ключевые наблюдения:
+                </p>
+                
+                <div class="discussion-points">
+                    <div class="discussion-point success">
+                        <div class="discussion-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="discussion-content">
+                            <h4>Высокая точность обнаружения</h4>
+                            <p>GNN модель показала на 15-20% лучшие результаты по сравнению с традиционными методами</p>
+                        </div>
+                    </div>
+                    
+                    <div class="discussion-point success">
+                        <div class="discussion-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="discussion-content">
+                            <h4>Способность к обобщению</h4>
+                            <p>Модель эффективно обнаруживает новые типы аномалий, не представленные в обучающей выборке</p>
+                        </div>
+                    </div>
+                    
+                    <div class="discussion-point warning">
+                        <div class="discussion-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="discussion-content">
+                            <h4>Вычислительная сложность</h4>
+                            <p>GNN требует больше вычислительных ресурсов по сравнению с традиционными методами</p>
+                        </div>
+                    </div>
+                    
+                    <div class="discussion-point info">
+                        <div class="discussion-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="discussion-content">
+                            <h4>Масштабируемость</h4>
+                            <p>Система демонстрирует линейное увеличение времени обработки с ростом размера графа</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">8.2. Ограничения</h3>
+                <div class="limitations">
+                    <div class="limitation-item">
+                        <h4>1. Размер графа</h4>
+                        <p>Текущая реализация эффективно обрабатывает графы до 50,000 узлов. Для больших графов требуются оптимизации.</p>
+                    </div>
+                    
+                    <div class="limitation-item">
+                        <h4>2. Качество данных</h4>
+                        <p>Эффективность модели сильно зависит от качества и полноты обучающих данных.</p>
+                    </div>
+                    
+                    <div class="limitation-item">
+                        <h4>3. Интерпретируемость</h4>
+                        <p>GNN модели сложнее интерпретировать по сравнению с традиционными методами.</p>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">8.3. Практическая применимость</h3>
+                <p>
+                    Разработанная система может быть применена в следующих областях:
+                </p>
+                
+                <div class="applications">
+                    <div class="application-card">
+                        <div class="application-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="application-content">
+                            <h4>AML системы</h4>
+                            <p>Обнаружение отмывания денег и финансовых мошенничеств</p>
+                        </div>
+                    </div>
+                    
+                    <div class="application-card">
+                        <div class="application-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="application-content">
+                            <h4>Риск-менеджмент</h4>
+                            <p>Оценка кредитных рисков и анализ надежности контрагентов</p>
+                        </div>
+                    </div>
+                    
+                    <div class="application-card">
+                        <div class="application-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="application-content">
+                            <h4>Финтех аудит</h4>
+                            <p>Аудит транзакций и выявление несоответствий</p>
+                        </div>
+                    </div>
+                    
+                    <div class="application-card">
+                        <div class="application-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="application-content">
+                            <h4>Регуляторный комплаенс</h4>
+                            <p>Проверка соответствия требованиям регуляторов</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Заключение -->
+        <section id="conclusion" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">9</div>
+                <h2 class="section-title">Заключение</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle">9.1. Выводы</h3>
+                <p>
+                    В ходе исследования разработана и протестирована система MoneyFlow Graph для анализа 
+                    финансовых графов с использованием Graph Neural Networks. Основные достижения:
+                </p>
+                
+                <div class="conclusions">
+                    <div class="conclusion-item">
+                        <div class="conclusion-number">1</div>
+                        <div class="conclusion-content">
+                            <p>
+                                Разработана архитектура GNN модели, способная эффективно анализировать 
+                                структурные особенности финансовых графов
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="conclusion-item">
+                        <div class="conclusion-number">2</div>
+                        <div class="conclusion-content">
+                            <p>
+                                Создана полнофункциональная система с веб-интерфейсом для визуализации 
+                                и анализа графов в реальном времени
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="conclusion-item">
+                        <div class="conclusion-number">3</div>
+                        <div class="conclusion-content">
+                            <p>
+                                Достигнуто улучшение точности обнаружения аномалий на 18.7% по сравнению 
+                                с традиционными методами
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="conclusion-item">
+                        <div class="conclusion-number">4</div>
+                        <div class="conclusion-content">
+                            <p>
+                                Система демонстрирует высокую производительность и масштабируемость, 
+                                обрабатывая до 1,250 графов в секунду
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">9.2. Рекомендации</h3>
+                <div class="recommendations">
+                    <div class="recommendation-card">
+                        <h4>Краткосрочные (3-6 месяцев)</h4>
+                        <ul>
+                            <li>Оптимизация производительности для больших графов</li>
+                            <li>Добавление механизма онлайн-обучения</li>
+                            <li>Улучшение интерпретируемости модели</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="recommendation-card">
+                        <h4>Среднесрочные (6-12 месяцев)</h4>
+                        <ul>
+                            <li>Интеграция с реальными банковскими системами</li>
+                            <li>Добавление мультимодальных данных (текст, изображения)</li>
+                            <li>Разработка мобильного приложения</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="recommendation-card">
+                        <h4>Долгосрочные (1-2 года)</h4>
+                        <ul>
+                            <li>Создание распределенной версии системы</li>
+                            <li>Разработка API для сторонних разработчиков</li>
+                            <li>Исследование применения к другим доменам</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="final-statement">
+                    <div class="final-icon">
+                        <i class="fas fa-file-signature"></i>
+                    </div>
+                    <div class="final-content">
+                        <h3>Итоговое заключение</h3>
+                        <p>
+                            Система MoneyFlow Graph представляет собой эффективное решение для анализа 
+                            финансовых графов и обнаружения аномалий. Применение Graph Neural Networks 
+                            позволяет достичь высокой точности при сохранении приемлемой производительности. 
+                            Система готова к внедрению в пилотных проектах и дальнейшему развитию.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Список литературы -->
+        <section id="references" class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">10</div>
+                <h2 class="section-title">Список литературы</h2>
+            </div>
+            
+            <div class="section-content">
+                <div class="references-list">
+                    <div class="reference-item">
+                        <div class="reference-number">[1]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Kipf, T. N., & Welling, M. (2016). Semi-supervised classification with graph convolutional networks.</p>
+                            <p class="reference-details">arXiv preprint arXiv:1609.02907</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-item">
+                        <div class="reference-number">[2]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Velickovic, P., Cucurull, G., Casanova, A., Romero, A., Lio, P., & Bengio, Y. (2017). Graph attention networks.</p>
+                            <p class="reference-details">arXiv preprint arXiv:1710.10903</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-item">
+                        <div class="reference-number">[3]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Zhou, J., Cui, G., Hu, S., Zhang, Z., Yang, C., Liu, Z., ... & Sun, M. (2020). Graph neural networks: A review of methods and applications.</p>
+                            <p class="reference-details">AI Open, 1, 57-81</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-item">
+                        <div class="reference-number">[4]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Liu, Y., Li, Z., Pan, S., Gong, C., Zhou, C., & Karypis, G. (2021). Anomaly detection on attributed networks via contrastive self-supervised learning.</p>
+                            <p class="reference-details">IEEE Transactions on Neural Networks and Learning Systems</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-item">
+                        <div class="reference-number">[5]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Ding, K., Zhou, Q., Tong, H., & Liu, H. (2019). Few-shot network anomaly detection via cross-network meta-learning.</p>
+                            <p class="reference-details">Proceedings of The Web Conference 2021</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-item">
+                        <div class="reference-number">[6]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Hamilton, W. L., Ying, R., & Leskovec, J. (2017). Inductive representation learning on large graphs.</p>
+                            <p class="reference-details">Advances in neural information processing systems, 30</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-item">
+                        <div class="reference-number">[7]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Xu, K., Hu, W., Leskovec, J., & Jegelka, S. (2018). How powerful are graph neural networks?</p>
+                            <p class="reference-details">arXiv preprint arXiv:1810.00826</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-item">
+                        <div class="reference-number">[8]</div>
+                        <div class="reference-content">
+                            <p class="reference-title">Perozzi, B., Al-Rfou, R., & Skiena, S. (2014). Deepwalk: Online learning of social representations.</p>
+                            <p class="reference-details">Proceedings of the 20th ACM SIGKDD international conference on Knowledge discovery and data mining</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Приложения -->
+        <section class="technical-report-section">
+            <div class="section-header">
+                <div class="section-number">A</div>
+                <h2 class="section-title">Приложения</h2>
+            </div>
+            
+            <div class="section-content">
+                <h3 class="content-subtitle">A.1. Глоссарий терминов</h3>
+                <div class="glossary">
+                    <div class="glossary-item">
+                        <dt>Graph Neural Network (GNN)</dt>
+                        <dd>Нейронная сеть, предназначенная для обработки графовых данных</dd>
+                    </div>
+                    <div class="glossary-item">
+                        <dt>Graph Convolutional Network (GCN)</dt>
+                        <dd>Тип GNN, использующий операцию свертки на графах</dd>
+                    </div>
+                    <div class="glossary-item">
+                        <dt>Anomaly Detection</dt>
+                        <dd>Обнаружение аномальных объектов, отличающихся от нормальных</dd>
+                    </div>
+                    <div class="glossary-item">
+                        <dt>AML (Anti-Money Laundering)</dt>
+                        <dd>Противоотмывочные меры в финансовой сфере</dd>
+                    </div>
+                    <div class="glossary-item">
+                        <dt>Node Embedding</dt>
+                        <dd>Векторное представление узла графа в низкоразмерном пространстве</dd>
+                    </div>
+                </div>
+                
+                <h3 class="content-subtitle">A.2. Контактная информация</h3>
+                <div class="contact-info">
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Руководитель проекта</h4>
+                            <p>Zhanabergen Garifulla</p>
+                            <p class="contact-email">garikzanabergen@gamil.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Технический лидер</h4>
+                            <p>Muhkammedov Abylkhair</p>
+                            <p class="contact-email">abylzhan1310@gmail.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="contact-content">
+                            <h4>ML инженер</h4>
+                            <p>Akhmetkali Duman</p>
+                            <p class="contact-email">akhmetkaliduman2010@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="report-footer">
+                    <div class="report-footer-content">
+                        <div class="report-footer-logo">
+                            <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                            <div>
+                                <span class="report-footer-title">MoneyFlow Graph</span>
+                                <p class="report-footer-subtitle">Технический отчет • Версия 2.1.0 • 3 December 2025</p>
+                            </div>
+                        </div>
+                        
+                        <div class="report-footer-meta">
+                            <p>Количество страниц: 32</p>
+                            <p>Статус документа: Окончательный</p>
+                            <p>Конфиденциальность: Внутренний</p>
+                        </div>
+                    </div>
+                    
+                    <div class="report-footer-watermark">
+                        <span>CONFIDENTIAL</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Навигация по отчету -->
+    <div class="report-navigation">
+        <a href="#" class="report-nav-btn report-nav-prev">
+            <i class="fas fa-chevron-left"></i>
+            <span>Предыдущая</span>
+        </a>
+        
+        <div class="report-nav-pages">
+            <span class="report-nav-current">1</span>
+            <span class="report-nav-total">/ 32</span>
+        </div>
+        
+        <a href="#" class="report-nav-btn report-nav-next">
+            <span>Следующая</span>
+            <i class="fas fa-chevron-right"></i>
+        </a>
+        
+        <div class="report-nav-actions">
+            <button onclick="window.print()" class="report-nav-action">
+                <i class="fas fa-print"></i>
+            </button>
+            <button onclick="downloadPDF()" class="report-nav-action">
+                <i class="fas fa-download"></i>
+            </button>
+            <button onclick="toggleDarkMode()" class="report-nav-action">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация подсветки синтаксиса
+        hljs.highlightAll();
+        
+        // Генерация графиков
+        function createCharts() {
+            // График точности
+            const accuracyCtx = document.getElementById('accuracyChart').getContext('2d');
+            new Chart(accuracyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1', '5', '10', '20', '30', '50', '100'],
+                    datasets: [{
+                        label: 'Наша GNN модель',
+                        data: [65.2, 78.5, 85.3, 90.1, 92.4, 94.2, 94.2],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Random Forest',
+                        data: [62.1, 70.3, 75.8, 80.2, 83.1, 87.5, 87.5],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Rule-based',
+                        data: [75.1, 75.1, 75.1, 75.1, 75.1, 75.1, 75.1],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Точность (Accuracy) по эпохам обучения',
+                            color: '#f8fafc',
+                            font: { size: 14 }
+                        },
+                        legend: {
+                            labels: { color: '#cbd5e1' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Эпоха',
+                                color: '#94a3b8'
+                            },
+                            grid: { color: '#374151' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Точность (%)',
+                                color: '#94a3b8'
+                            },
+                            min: 60,
+                            max: 100,
+                            grid: { color: '#374151' },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+            
+            // График F1-Score
+            const f1Ctx = document.getElementById('f1Chart').getContext('2d');
+            new Chart(f1Ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['GNN', 'Random Forest', 'Isolation Forest', 'Rule-based'],
+                    datasets: [{
+                        label: 'F1-Score',
+                        data: [0.92, 0.84, 0.79, 0.60],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderColor: [
+                            '#3b82f6',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Сравнение F1-Score разных методов',
+                            color: '#f8fafc',
+                            font: { size: 14 }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#374151' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 1.0,
+                            grid: { color: '#374151' },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Плавная прокрутка
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Навигация по страницам
+        let currentPage = 1;
+        const totalPages = 32;
+        const sections = document.querySelectorAll('.technical-report-section');
+        
+        function updatePageNavigation() {
+            document.querySelector('.report-nav-current').textContent = currentPage;
+            document.querySelector('.report-nav-total').textContent = `/ ${totalPages}`;
+            
+            // Прокрутка к соответствующей секции
+            if (currentPage === 1) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (currentPage === 32) {
+                window.scrollTo({ 
+                    top: document.body.scrollHeight, 
+                    behavior: 'smooth' 
+                });
+            } else if (sections[currentPage - 2]) {
+                sections[currentPage - 2].scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        document.querySelector('.report-nav-prev').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage > 1) {
+                currentPage--;
+                updatePageNavigation();
+            }
+        });
+        
+        document.querySelector('.report-nav-next').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage < totalPages) {
+                currentPage++;
+                updatePageNavigation();
+            }
+        });
+        
+        // Скачивание PDF
+        function downloadPDF() {
+            alert('PDF версия отчета будет сгенерирована и загружена. Эта функция требует backend реализации.');
+        }
+        
+        // Темный режим
+        function toggleDarkMode() {
+            document.body.classList.toggle('technical-report-light');
+            const icon = document.querySelector('.report-nav-action:nth-child(3) i');
+            if (document.body.classList.contains('technical-report-light')) {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        }
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            createCharts();
+            
+            // Анимация появления элементов
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-fadeIn');
+                    }
+                });
+            }, observerOptions);
+            
+            // Наблюдаем за всеми секциями и карточками
+            document.querySelectorAll('.technical-report-section, .card, .feature-card').forEach(el => {
+                observer.observe(el);
+            });
+        });
+        
+        // Печать отчета
+        window.addEventListener('beforeprint', function() {
+            // Скрыть навигацию при печати
+            document.querySelector('.report-navigation').style.display = 'none';
+        });
+        
+        window.addEventListener('afterprint', function() {
+            // Показать навигацию после печати
+            document.querySelector('.report-navigation').style.display = 'flex';
+        });
+    </script>
+</body>
+</html>

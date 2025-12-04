@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyFlow Graph | Регистрация</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="register.css">
+</head>
+<body class="register-page">
+    <!-- Навигация -->
+    <nav class="register-nav">
+        <div class="nav-container">
+            <div class="nav-content">
+                <div class="nav-section">
+                    <a href="index.html" class="nav-back">
+                        <i class="fas fa-arrow-left text-blue-400 text-lg"></i>
+                        <span class="nav-back-text">На главную</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-logo">
+                        <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                        <h1 class="nav-title">MoneyFlow Graph</h1>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <span class="nav-badge">
+                        GNN Хакатон
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="register-main">
+        <div class="register-container">
+            <!-- Левая часть - форма -->
+            <div class="register-form-container">
+                <div class="form-header">
+                    <h2 class="form-title">Создать аккаунт</h2>
+                    <p class="form-subtitle">Присоединяйтесь к системе анализа финансовых графов</p>
+                </div>
+
+                <!-- Форма регистрации -->
+                <form id="registerForm" class="register-form">
+                    <!-- Сообщения о статусе -->
+                    <div id="messageContainer" class="message-container hidden">
+                        <div id="messageContent" class="message-content"></div>
+                    </div>
+
+                    <!-- Поля формы -->
+                    <div class="form-group">
+                        <label for="fullName" class="form-label">
+                            <i class="fas fa-user text-blue-400"></i>
+                            Полное имя
+                        </label>
+                        <input type="text" id="fullName" class="form-input" placeholder="Иван Иванов" required>
+                        <div class="form-error" id="fullNameError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope text-blue-400"></i>
+                            Email
+                        </label>
+                        <input type="email" id="email" class="form-input" placeholder="ivan@example.com" required>
+                        <div class="form-error" id="emailError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">
+                            <i class="fas fa-phone text-blue-400"></i>
+                            Телефон
+                        </label>
+                        <input type="tel" id="phone" class="form-input" placeholder="+7 (999) 123-45-67">
+                        <div class="form-error" id="phoneError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock text-blue-400"></i>
+                            Пароль
+                        </label>
+                        <div class="password-input-group">
+                            <input type="password" id="password" class="form-input" placeholder="Создайте надежный пароль" required>
+                            <button type="button" class="password-toggle" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                        </div>
+                        <div class="form-error" id="passwordError"></div>
+                        <div class="password-hints">
+                            <p class="text-sm text-gray-400">Пароль должен содержать:</p>
+                            <ul class="password-requirements">
+                                <li id="reqLength" class="requirement unmet">Минимум 8 символов</li>
+                                <li id="reqUppercase" class="requirement unmet">Заглавные буквы</li>
+                                <li id="reqLowercase" class="requirement unmet">Строчные буквы</li>
+                                <li id="reqNumber" class="requirement unmet">Цифры</li>
+                                <li id="reqSpecial" class="requirement unmet">Специальные символы</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">
+                            <i class="fas fa-lock text-blue-400"></i>
+                            Подтверждение пароля
+                        </label>
+                        <div class="password-input-group">
+                            <input type="password" id="confirmPassword" class="form-input" placeholder="Повторите пароль" required>
+                            <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-error" id="confirmPasswordError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organization" class="form-label">
+                            <i class="fas fa-building text-blue-400"></i>
+                            Организация
+                        </label>
+                        <select id="organization" class="form-input">
+                            <option value="">Выберите организацию</option>
+                            <option value="bank">Банк</option>
+                            <option value="fintech">Финтех компания</option>
+                            <option value="regulator">Регулятор</option>
+                            <option value="audit">Аудиторская компания</option>
+                            <option value="other">Другое</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role" class="form-label">
+                            <i class="fas fa-user-tie text-blue-400"></i>
+                            Роль
+                        </label>
+                        <select id="role" class="form-input" required>
+                            <option value="">Выберите роль</option>
+                            <option value="analyst">Аналитик</option>
+                            <option value="manager">Руководитель</option>
+                            <option value="compliance">Комплаенс-специалист</option>
+                            <option value="developer">Разработчик</option>
+                            <option value="researcher">Исследователь</option>
+                        </select>
+                    </div>
+
+                    <!-- Соглашения -->
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="terms" class="form-checkbox" required>
+                        <label for="terms" class="checkbox-label">
+                            Я согласен с <a href="#" class="text-blue-400 hover:text-blue-300">Условиями использования</a> и <a href="#" class="text-blue-400 hover:text-blue-300">Политикой конфиденциальности</a>
+                        </label>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="newsletter" class="form-checkbox">
+                        <label for="newsletter" class="checkbox-label">
+                            Хочу получать новости о продукте и обновлениях
+                        </label>
+                    </div>
+
+                    <!-- Кнопка отправки -->
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Создать аккаунт
+                    </button>
+
+                    <!-- Разделитель -->
+                    <div class="divider">
+                        <span>или</span>
+                    </div>
+
+                    <!-- Альтернативная регистрация -->
+                    <div class="alternative-auth">
+                        <p class="text-center text-gray-400 mb-4">Зарегистрироваться через</p>
+                        <div class="auth-buttons">
+                            <button type="button" class="auth-btn google-btn">
+                                <i class="fab fa-google"></i>
+                                <span>Google</span>
+                            </button>
+                            <button type="button" class="auth-btn github-btn">
+                                <i class="fab fa-github"></i>
+                                <span>GitHub</span>
+                            </button>
+                            <button type="button" class="auth-btn microsoft-btn">
+                                <i class="fab fa-microsoft"></i>
+                                <span>Microsoft</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Вход для существующих пользователей -->
+                <div class="login-section">
+                    <p class="login-text">
+                        Уже есть аккаунт?
+                        <a href="#" class="login-link" id="showLoginForm">Войти в аккаунт</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Правая часть - информация -->
+            <div class="register-info-container">
+                <div class="info-content">
+                    <div class="info-header">
+                        <h3 class="info-title">Присоединяйтесь к сообществу</h3>
+                        <p class="info-subtitle">Более 500 компаний уже используют MoneyFlow Graph</p>
+                    </div>
+
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt text-blue-400"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Безопасность данных</h4>
+                                <p>Все данные шифруются и хранятся в соответствии с требованиями 152-ФЗ</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-bolt text-yellow-400"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Мгновенная аналитика</h4>
+                                <p>Анализ графов в реальном времени с использованием GNN моделей</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-line text-green-400"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Подробные отчеты</h4>
+                                <p>Автоматическая генерация отчетов для регуляторов и внутреннего аудита</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-users text-purple-400"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Командная работа</h4>
+                                <p>Совместная работа над расследованиями и анализом</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">500+</div>
+                            <div class="stat-label">Компаний</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">10K+</div>
+                            <div class="stat-label">Пользователей</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">99.9%</div>
+                            <div class="stat-label">Доступность</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-label">Поддержка</div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <i class="fas fa-quote-left text-blue-400 text-xl opacity-50"></i>
+                            <p class="testimonial-text">
+                                MoneyFlow Graph революционизировал нашу работу по AML. 
+                                Обнаружение аномалий стало быстрее на 80%.
+                            </p>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Александр Петров</h5>
+                                    <p>Руководитель отдела комплаенса, Альфа-Банк</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Форма входа (скрыта по умолчанию) -->
+    <div id="loginModal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">Вход в аккаунт</h3>
+                <button class="modal-close" id="closeLoginModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="loginEmail" class="form-label">
+                        <i class="fas fa-envelope text-blue-400"></i>
+                        Email
+                    </label>
+                    <input type="email" id="loginEmail" class="form-input" placeholder="ivan@example.com" required>
+                    <div class="form-error" id="loginEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword" class="form-label">
+                        <i class="fas fa-lock text-blue-400"></i>
+                        Пароль
+                    </label>
+                    <div class="password-input-group">
+                        <input type="password" id="loginPassword" class="form-input" placeholder="Ваш пароль" required>
+                        <button type="button" class="password-toggle" id="toggleLoginPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-error" id="loginPasswordError"></div>
+                </div>
+
+                <div class="form-options">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe" class="form-checkbox">
+                        <label for="rememberMe" class="checkbox-label">Запомнить меня</label>
+                    </div>
+                    <a href="#" class="forgot-password">Забыли пароль?</a>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Войти
+                </button>
+            </form>
+
+            <div class="modal-footer">
+                <p class="text-center text-gray-400">
+                    Нет аккаунта? 
+                    <a href="#" class="text-blue-400 hover:text-blue-300" id="showRegisterFromLogin">Зарегистрироваться</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer class="register-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <i class="fas fa-project-diagram text-xl text-blue-400"></i>
+                    <span class="footer-title">MoneyFlow Graph</span>
+                </div>
+                <p class="footer-desc">
+                    Интеллектуальная система анализа финансовых графов
+                </p>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-heading">Контакты</h4>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-envelope mr-2"></i> garikzanabergen@gmail.com</a></li>
+                    <li><a href="#"><i class="fas fa-globe mr-2"></i> abylzhan1310@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2025 MoneyFlow Graph GNN Хакатон. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="register.js"></script>
+</body>
+</html>

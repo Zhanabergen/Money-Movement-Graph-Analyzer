@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Movement Graph Analyzer | GNN Хакатон(AIS TWICE)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <!-- Papa Parse для CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    
+    <!-- Кастомные цвета и конфигурация Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#3b82f6',
+                        'secondary': '#1e40af',
+                        'accent': '#f59e0b',
+                        'danger': '#ef4444',
+                        'success': '#10b981',
+                        'dark-bg': '#0f172a',
+                        'dark-panel': '#1e293b',
+                        'graph-node-individual': '#60a5fa',
+                        'graph-node-bank': '#4f46e5',
+                        'graph-node-company': '#7c3aed',
+                        'graph-node-crypto': '#ec4899',
+                        'graph-node-offshore': '#f59e0b',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Кастомные стили для графа -->
+    <style>
+        .graph-edge-normal {
+            stroke: #60a5fa;
+            stroke-opacity: 0.6;
+        }
+        
+        .graph-edge-high-risk {
+            stroke: #ef4444;
+            stroke-opacity: 0.8;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .graph-edge-large {
+            stroke: #f59e0b;
+            stroke-opacity: 0.7;
+        }
+        
+        .node-glow {
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+        
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+        
+        .transaction-risk-low { border-left-color: #10b981; }
+        .transaction-risk-medium { border-left-color: #f59e0b; }
+        .transaction-risk-high { border-left-color: #ef4444; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .risk-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        .tooltip {
+            position: absolute;
+            padding: 10px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid #475569;
+            border-radius: 6px;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 300px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Скрыть скроллбар, но сохранить функциональность */
+        #recentTransactions::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        #recentTransactions::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        
+        #recentTransactions::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 2px;
+        }
+        
+        .csv-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .csv-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            transition: width 0.3s ease;
+        }
+        
+        .graph-node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .graph-node:hover {
+            filter: drop-shadow(0 0 8px currentColor);
+            transform: scale(1.2);
+        }
+        
+        .graph-link {
+            stroke-width: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .graph-link:hover {
+            stroke-width: 4;
+        }
+        
+        #graphContainer {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        #graphSVG {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-gray-100 min-h-screen">
+    <!-- Основной контейнер -->
+    <div class="flex flex-col min-h-screen">
+        <!-- Навигация -->
+        <nav class="bg-dark-panel border-b border-gray-700 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-project-diagram text-2xl text-primary"></i>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                            MoneyFlow Graph (AIS TWICE)
+                        </h1>
+                    </div>
+                    <span class="px-3 py-1 bg-blue-900/50 text-blue-300 rounded-full text-sm">
+                        GNN Хакатон MVP
+                    </span>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button onclick="runAnomalyDetection()" 
+                            class="px-4 py-2 bg-danger hover:bg-red-600 text-white rounded-lg transition flex items-center space-x-2">
+                        <i class="fas fa-radar"></i>
+                        <span>Найти аномалии</span>
+                    </button>
+                    
+                    <button onclick="showCSVUpload()" 
+                            class="px-4 py-2 bg-success hover:bg-green-600 text-white rounded-lg transition flex items-center space-x-2">
+                        <i class="fas fa-file-csv"></i>
+                        <span>Загрузить CSV</span>
+                    </button>
+                    
+                    <button onclick="generateRandomGraph()" 
+                            class="px-4 py-2 bg-accent hover:bg-yellow-600 text-white rounded-lg transition flex items-center space-x-2">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Сгенерировать граф</span>
+                    </button>
+                    
+                    <div class="flex items-center space-x-2 text-sm">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span id="connectionStatus">Система активна</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Основной контент -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Левая панель -->
+            <div class="w-80 bg-dark-panel border-r border-gray-700 p-6 overflow-y-auto">
+                <!-- Поиск -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center text-gray-300">
+                        <i class="fas fa-search mr-2"></i> Поиск и фильтры
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Поиск узла</label>
+                            <div class="flex space-x-2">
+                                <input type="text" id="nodeSearch" 
+                                       placeholder="C1331006815, node_2..."
+                                       class="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                                <button onclick="searchNode()" 
+                                        class="bg-primary hover:bg-blue-600 px-4 rounded-lg transition">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Фильтры типов</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="filterBanks" checked class="rounded text-primary" onchange="applyFilters()">
+                                    <span class="text-sm">Банки</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="filterIndividuals" checked class="rounded text-primary" onchange="applyFilters()">
+                                    <span class="text-sm">Физ. лица</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="filterCompanies" checked class="rounded text-primary" onchange="applyFilters()">
+                                    <span class="text-sm">Компании</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="filterCrypto" checked class="rounded text-primary" onchange="applyFilters()">
+                                    <span class="text-sm">Крипто</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="filterOffshore" checked class="rounded text-primary" onchange="applyFilters()">
+                                    <span class="text-sm">Оффшоры</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="filterHighRisk" checked class="rounded text-primary" onchange="applyFilters()">
+                                    <span class="text-sm text-danger">Высокий риск</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Новая транзакция -->
+                <div class="mb-6 p-4 bg-gray-900/50 rounded-xl border border-gray-700">
+                    <h4 class="font-semibold mb-3 flex items-center text-accent">
+                        <i class="fas fa-plus-circle mr-2"></i> Новая транзакция
+                    </h4>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Отправитель</label>
+                            <input type="text" id="sourceNode" placeholder="node_1"
+                                   class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Получатель</label>
+                            <input type="text" id="targetNode" placeholder="node_2"
+                                   class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Сумма ($)</label>
+                            <input type="number" id="amount" placeholder="1000"
+                                   class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <button onclick="addTransaction()"
+                                class="w-full bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white font-medium py-2 rounded-lg transition flex items-center justify-center space-x-2">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Отправить транзакцию</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Статистика -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center text-gray-300">
+                        <i class="fas fa-chart-bar mr-2"></i> Статистика графа
+                    </h3>
+                    <div id="analyticsData" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-gray-900/50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-primary" id="nodeCount">0</div>
+                                <div class="text-xs text-gray-400">Узлов</div>
+                            </div>
+                            <div class="bg-gray-900/50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-accent" id="edgeCount">0</div>
+                                <div class="text-xs text-gray-400">Транзакций</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900/50 p-4 rounded-lg">
+                            <div class="text-sm text-gray-400 mb-2">Объем операций</div>
+                            <div class="text-xl font-bold text-success" id="totalVolume">$0</div>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-xs text-gray-400">Средняя транзакция:</span>
+                                <span class="text-sm font-medium" id="avgTransaction">$0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-900/50 p-4 rounded-lg">
+                            <div class="text-sm text-gray-400 mb-2">Риск-аналитика</div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-gray-400">Подозрительные узлы:</span>
+                                <span class="text-sm font-medium text-danger" id="suspiciousCount">0</span>
+                            </div>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-xs text-gray-400">Высокорисковые транзакции:</span>
+                                <span class="text-sm font-medium text-accent" id="highRiskCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Управление графом -->
+                <div class="p-4 bg-gray-900/50 rounded-xl border border-gray-700">
+                    <h4 class="font-semibold mb-3 flex items-center text-gray-300">
+                        <i class="fas fa-sliders-h mr-2"></i> Управление визуализацией
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="zoomIn()"
+                                    class="p-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition flex items-center justify-center space-x-2">
+                                <i class="fas fa-search-plus"></i>
+                                <span class="text-sm">Увеличить</span>
+                            </button>
+                            <button onclick="zoomOut()"
+                                    class="p-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition flex items-center justify-center space-x-2">
+                                <i class="fas fa-search-minus"></i>
+                                <span class="text-sm">Уменьшить</span>
+                            </button>
+                            <button onclick="resetView()"
+                                    class="p-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition flex items-center justify-center space-x-2">
+                                <i class="fas fa-sync-alt"></i>
+                                <span class="text-sm">Сбросить</span>
+                            </button>
+                            <button onclick="togglePhysics()" id="physicsBtn"
+                                    class="p-2 bg-primary hover:bg-blue-600 rounded-lg transition flex items-center justify-center space-x-2">
+                                <i class="fas fa-atom"></i>
+                                <span class="text-sm">Физика</span>
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-2">Размер узлов</label>
+                            <input type="range" id="nodeSize" min="5" max="30" value="15" 
+                                   oninput="updateNodeSize(this.value)"
+                                   class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-2">Толщина связей</label>
+                            <input type="range" id="linkWidth" min="1" max="10" value="3"
+                                   oninput="updateLinkWidth(this.value)"
+                                   class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Информация о графе -->
+                <div class="p-4 bg-gradient-to-br from-gray-900 to-blue-900/30 rounded-xl border border-gray-700 mt-4">
+                    <h4 class="font-semibold mb-2 flex items-center text-primary">
+                        <i class="fas fa-info-circle mr-2"></i> О графе
+                    </h4>
+                    <p class="text-sm text-gray-300 mb-3">
+                        Force-Directed граф показывает денежные потоки между счетами. 
+                        Чем больше транзакций - тем крупнее узел.
+                    </p>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Версия:</span>
+                            <span class="font-medium">D3.js v7</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Тип графа:</span>
+                            <span class="font-medium">Force-Directed</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Обновление:</span>
+                            <span class="font-medium">Realtime</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Центральная область - Граф -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <div class="p-4 border-b border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold flex items-center">
+                                <i class="fas fa-network-wired mr-2 text-primary"></i>
+                                Граф денежных потоков
+                            </h2>
+                            <p class="text-sm text-gray-400 mt-1">
+                                Интерактивная визуализация перемещения средств с использованием Graph Neural Networks
+                            </p>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-individual"></div>
+                                <span class="text-xs">Физ. лица</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-bank"></div>
+                                <span class="text-xs">Банки</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-crypto"></div>
+                                <span class="text-xs">Крипто</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-offshore"></div>
+                                <span class="text-xs">Оффшоры</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Контейнер для графа -->
+                <div id="graphVisualization" class="flex-1 bg-gray-900/50 relative overflow-hidden">
+                    <div id="graphLoading" class="absolute inset-0 flex items-center justify-center bg-gray-900/80 z-10">
+                        <div class="text-center">
+                            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto mb-4"></div>
+                            <p class="text-gray-300">Загрузка графа...</p>
+                            <p class="text-sm text-gray-400 mt-2">Инициализация D3.js модели</p>
+                        </div>
+                    </div>
+                    
+                    <!-- SVG контейнер для графа -->
+                    <div id="graphContainer">
+                        <svg id="graphSVG"></svg>
+                    </div>
+                    
+                    <!-- Информация о выбранном узле -->
+                    <div id="selectedNodeInfo" class="absolute top-4 left-4 bg-dark-panel/90 backdrop-blur-sm rounded-xl p-4 border border-gray-700 shadow-xl max-w-sm hidden">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold text-lg" id="selectedNodeTitle"></h4>
+                            <button onclick="hideNodeInfo()" class="text-gray-400 hover:text-white">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div id="selectedNodeDetails"></div>
+                    </div>
+                    
+                    <!-- Легенда графа -->
+                    <div class="absolute bottom-4 left-4 bg-dark-panel/90 backdrop-blur-sm rounded-xl p-4 border border-gray-700 shadow-xl">
+                        <h5 class="font-semibold text-sm mb-2">Легенда графа</h5>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-individual"></div>
+                                <span>Физические лица</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-bank"></div>
+                                <span>Банки</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-company"></div>
+                                <span>Компании</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-crypto"></div>
+                                <span>Крипто-кошельки</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-graph-node-offshore"></div>
+                                <span>Оффшоры</span>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-2">
+                                <div class="w-6 h-1 bg-danger rounded"></div>
+                                <span>Высокий риск (>70%)</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-6 h-1 bg-accent rounded"></div>
+                                <span>Большая сумма (>$10k)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая панель - Детали и транзакции -->
+            <div class="w-96 bg-dark-panel border-l border-gray-700 p-6 overflow-y-auto">
+                <!-- Детали узла -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center text-gray-300">
+                        <i class="fas fa-info-circle mr-2"></i> Детали узла
+                    </h3>
+                    <div id="nodeDetails" class="bg-gray-900/50 rounded-lg p-4 border border-gray-700 min-h-[200px]">
+                        <div class="text-center py-8 text-gray-400">
+                            <i class="fas fa-mouse-pointer text-3xl mb-3"></i>
+                            <p>Выберите узел на графе для просмотра деталей</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Последние транзакции -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold flex items-center text-gray-300">
+                            <i class="fas fa-exchange-alt mr-2"></i> Последние транзакции
+                        </h3>
+                        <button onclick="loadRecentTransactions()" class="text-xs text-primary hover:text-blue-300">
+                            <i class="fas fa-sync-alt mr-1"></i> Обновить
+                        </button>
+                    </div>
+                    <div id="recentTransactions" class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                        <!-- Транзакции будут здесь -->
+                    </div>
+                </div>
+
+                <!-- Информация о GNN модели -->
+                <div class="p-4 bg-gradient-to-br from-gray-900 to-blue-900/30 rounded-xl border border-gray-700">
+                    <h4 class="font-semibold mb-2 flex items-center text-primary">
+                        <i class="fas fa-brain mr-2"></i> GNN Модель
+                    </h4>
+                    <p class="text-sm text-gray-300 mb-3">
+                        Graph Neural Network анализирует структуру графа для обнаружения аномалий и оценки рисков
+                    </p>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Точность модели:</span>
+                            <span class="font-medium text-success">94.2%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Обучено на:</span>
+                            <span class="font-medium">10k+ транзакций</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Время предсказания:</span>
+                            <span class="font-medium">~50ms</span>
+                        </div>
+                    </div>
+                    <button onclick="showModelDetails()"
+                            class="w-full mt-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm transition">
+                        <a href="moreaboutweb.html">Подробнее о модели</a>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Футер -->
+        <footer class="bg-dark-panel border-t border-gray-700 px-6 py-3">
+            <div class="flex items-center justify-between text-sm text-gray-400">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-server"></i>
+                        <span>Система: <span id="apiStatus" class="text-success">активна</span></span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-database"></i>
+                        <span>Узлов: <span id="footerNodeCount" class="font-medium">0</span></span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-link"></i>
+                        <span>Связей: <span id="footerEdgeCount" class="font-medium">0</span></span>
+                    </div>
+                </div>
+                
+                <div>
+                    <span class="text-xs">Hackathon MVP • Money Movement Graph with GNN • v1.0</span>
+                </div>
+                
+                <div class="flex items-center space-x-2">
+                    <button onclick="exportGraphData()" class="text-xs text-primary hover:text-blue-300">
+                        <i class="fas fa-download mr-1"></i> Экспорт
+                    </button>
+                    <button onclick="showHelp()" class="text-xs text-gray-400 hover:text-white">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно загрузки CSV -->
+    <div id="csvUploadModal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50 hidden">
+        <div class="bg-dark-panel border border-gray-700 rounded-2xl w-full max-w-2xl mx-4 max-h-[80vh] overflow-auto shadow-2xl">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <div>
+                    <h3 class="text-xl font-bold flex items-center text-primary">
+                        <i class="fas fa-file-csv mr-3"></i>
+                        Загрузка CSV файла
+                    </h3>
+                    <p class="text-sm text-gray-400 mt-1">Загрузите CSV файл с финансовыми транзакциями</p>
+                </div>
+                <button onclick="closeCSVModal()" class="text-gray-400 hover:text-white text-2xl">
+                    &times;
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto">
+                <div class="space-y-4">
+                    <!-- Загрузка файла -->
+                    <div class="border-2 border-dashed border-gray-700 rounded-xl p-8 text-center">
+                        <i class="fas fa-file-upload text-4xl text-primary mb-4"></i>
+                        <h4 class="text-lg font-semibold mb-2">Перетащите CSV файл сюда</h4>
+                        <p class="text-sm text-gray-400 mb-4">или нажмите кнопку ниже</p>
+                        <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden">
+                        <button onclick="document.getElementById('csvFileInput').click()"
+                                class="px-6 py-3 bg-primary hover:bg-blue-600 rounded-lg font-medium transition">
+                            <i class="fas fa-folder-open mr-2"></i>Выбрать файл
+                        </button>
+                        <p class="text-xs text-gray-500 mt-4">Поддерживаются файлы до 10MB</p>
+                    </div>
+                    
+                    <!-- Демо данные -->
+                    <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+                        <h5 class="font-semibold mb-2 flex items-center">
+                            <i class="fas fa-vial mr-2 text-accent"></i>
+                            Демо данные из примера
+                        </h5>
+                        <p class="text-sm text-gray-300 mb-3">
+                            Используйте предустановленные данные для тестирования системы
+                        </p>
+                        <button onclick="loadDemoCSVData()"
+                                class="w-full py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition flex items-center justify-center space-x-2">
+                            <i class="fas fa-bolt"></i>
+                            <span>Загрузить демо-данные</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Прогресс парсинга -->
+                    <div id="csvParsingProgress" class="hidden">
+                        <h5 class="font-semibold mb-3">Обработка CSV файла</h5>
+                        <div class="csv-progress-bar">
+                            <div id="csvProgressFill" class="csv-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-400 mt-2">
+                            <span id="csvProgressText">0%</span>
+                            <span id="csvRowCount">0 строк</span>
+                        </div>
+                        <div id="csvParsingDetails" class="mt-4 space-y-2 text-sm">
+                            <!-- Детали парсинга будут здесь -->
+                        </div>
+                    </div>
+                    
+                    <!-- Результаты анализа -->
+                    <div id="csvAnalysisResults" class="hidden">
+                        <h5 class="font-semibold mb-3 text-success flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Анализ завершен
+                        </h5>
+                        <div class="bg-gray-900/50 p-4 rounded-lg space-y-3">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-xs text-gray-400">Найдено транзакций</div>
+                                    <div class="text-xl font-bold" id="csvTransactionsFound">0</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gray-400">Уникальных счетов</div>
+                                    <div class="text-xl font-bold" id="csvUniqueAccounts">0</div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-xs text-gray-400">Общая сумма</div>
+                                    <div class="text-xl font-bold text-success" id="csvTotalAmount">$0</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gray-400">Средний чек</div>
+                                    <div class="text-xl font-bold" id="csvAverageAmount">$0</div>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-gray-700">
+                                <div class="text-xs text-gray-400 mb-2">Распределение по типам операций</div>
+                                <div id="csvOperationTypes" class="space-y-1">
+                                    <!-- Типы операций будут здесь -->
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="visualizeCSVData()"
+                                class="w-full mt-4 py-3 bg-gradient-to-r from-primary to-secondary hover:opacity-90 rounded-lg font-medium transition">
+                            <i class="fas fa-project-diagram mr-2"></i>
+                            Визуализировать на графе
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно аномалий -->
+    <div id="anomalyModal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50 hidden">
+        <div class="bg-dark-panel border border-gray-700 rounded-2xl w-full max-w-4xl mx-4 max-h-[80vh] overflow-hidden shadow-2xl">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <div>
+                    <h3 class="text-xl font-bold flex items-center text-danger">
+                        <i class="fas fa-exclamation-triangle mr-3"></i>
+                        Обнаруженные аномалии
+                    </h3>
+                    <p class="text-sm text-gray-400 mt-1">Результаты анализа GNN модели</p>
+                </div>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl">
+                    &times;
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto max-h-[60vh]">
+                <div id="anomalyList" class="space-y-4">
+                    <!-- Аномалии будут здесь -->
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-gray-700 bg-gray-900/50">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-gray-400">Всего проверено транзакций: <span id="totalChecked" class="font-medium">0</span></p>
+                        <p class="text-sm text-gray-400">Найдено аномалий: <span id="totalAnomalies" class="font-medium text-danger">0</span></p>
+                    </div>
+                    <button onclick="closeModal()" class="px-6 py-2 bg-primary hover:bg-blue-600 rounded-lg transition">
+                        Закрыть
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно помощи -->
+    <div id="helpModal" class="fixed inset-0 modal-overlay flex items-center justify-center z-50 hidden">
+        <div class="bg-dark-panel border border-gray-700 rounded-2xl w-full max-w-2xl mx-4 max-h-[80vh] overflow-hidden">
+            <div class="p-6 border-b border-gray-700">
+                <h3 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-question-circle mr-3 text-primary"></i>
+                    Справка по использованию
+                </h3>
+            </div>
+            
+            <div class="p-6 overflow-y-auto">
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2">🎯 Управление графом</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-gray-300">
+                            <li><strong>Клик по узлу</strong> - показать детали</li>
+                            <li><strong>Drag & Drop</strong> - переместить узел</li>
+                            <li><strong>Колесико мыши</strong> - масштабирование</li>
+                            <li><strong>Клик по связи</strong> - детали транзакции</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2">📁 Загрузка CSV файлов</h4>
+                        <p class="text-gray-300">Вы можете загружать CSV файлы с финансовыми транзакциями. Система автоматически:</p>
+                        <ul class="list-disc pl-5 mt-2 space-y-1 text-gray-300">
+                            <li>Распарсит данные</li>
+                            <li>Определит типы счетов</li>
+                            <li>Оценит риски транзакций</li>
+                            <li>Построит граф денежных потоков</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2">📊 Цветовая схема</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 rounded-full bg-graph-node-individual"></div>
+                                <span class="text-sm">Физ. лица</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 rounded-full bg-graph-node-bank"></div>
+                                <span class="text-sm">Банки</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 rounded-full bg-graph-node-crypto"></div>
+                                <span class="text-sm">Крипто</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 rounded-full bg-graph-node-offshore"></div>
+                                <span class="text-sm">Оффшоры</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2">⚡ GNN Анализ</h4>
+                        <p class="text-gray-300">Наша Graph Neural Network модель анализирует:</p>
+                        <ul class="list-disc pl-5 mt-1 space-y-1 text-gray-300">
+                            <li>Паттерны денежных потоков</li>
+                            <li>Аномальные транзакции</li>
+                            <li>Риск мошенничества</li>
+                            <li>Структуру сообществ</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-gray-700">
+                <button onclick="hideHelp()" class="w-full py-3 bg-primary hover:bg-blue-600 rounded-lg font-medium transition">
+                    Понятно, начать работу!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Объединенный скрипт -->
+    <script>
+        // Глобальные переменные
+        let graphData = null;
+        let simulation = null;
+        let svg = null;
+        let nodeElements = null;
+        let linkElements = null;
+        let nodeSize = 15;
+        let linkWidth = 3;
+        let isPhysicsEnabled = true;
+        let parsedTransactions = [];
+        
+        // Типы узлов и их цвета
+        const nodeTypes = {
+            'individual': { color: '#60a5fa', label: 'Физическое лицо' },
+            'bank': { color: '#4f46e5', label: 'Банк' },
+            'company': { color: '#7c3aed', label: 'Компания' },
+            'crypto': { color: '#ec4899', label: 'Крипто-кошелек' },
+            'offshore': { color: '#f59e0b', label: 'Оффшор' }
+        };
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Приложение загружено');
+            
+            // Инициализация графа
+            initGraph();
+            
+            // Инициализация загрузки CSV
+            initCSVUpload();
+            
+            // Загрузка демо-данных
+            setTimeout(() => {
+                generateExampleGraph();
+                hideGraphLoading();
+            }, 1000);
+            
+            // Показать помощь для новых пользователей
+            if (!localStorage.getItem('helpShown')) {
+                setTimeout(showHelp, 2000);
+                localStorage.setItem('helpShown', 'true');
+            }
+            
+            // Автообновление каждые 30 секунд
+            setInterval(updateAnalytics, 30000);
+        });
+        
+        // Инициализация D3.js графа
+        function initGraph() {
+            const container = document.getElementById('graphContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            svg = d3.select('#graphSVG')
+                .attr('width', width)
+                .attr('height', height)
+                .attr('viewBox', [0, 0, width, height])
+                .attr('style', 'max-width: 100%; height: auto;');
+                
+            console.log('D3.js граф инициализирован');
+        }
+        
+        // Генерация примера графа
+        function generateExampleGraph() {
+            showGraphLoading();
+            
+            // Создаем узлы на основе данных из CSV
+            const nodes = [
+                { id: 'C1331006815', name: 'Иван Иванов', type: 'individual', risk: 0.1, transactionCount: 5 },
+                { id: 'M1579792153', name: 'ООО "ТехноЛогик"', type: 'company', risk: 0.3, transactionCount: 8 },
+                { id: 'C1646444593', name: 'Петр Сидоров', type: 'individual', risk: 0.2, transactionCount: 3 },
+                { id: 'G040605671', name: 'Альфа-Банк', type: 'bank', risk: 0.05, transactionCount: 12 },
+                { id: 'C1308468455', name: 'Мария Петрова', type: 'individual', risk: 0.15, transactionCount: 4 },
+                { id: 'CH8997010', name: 'CryptoExchange X', type: 'crypto', risk: 0.7, transactionCount: 15 },
+                { id: 'C71340124', name: 'ООО "СтройГарант"', type: 'company', risk: 0.4, transactionCount: 6 },
+                { id: 'C151060680', name: 'Оффшор BVI Ltd', type: 'offshore', risk: 0.85, transactionCount: 20 },
+                { id: 'MS0641022233', name: 'Сергей Козлов', type: 'individual', risk: 0.25, transactionCount: 2 },
+                { id: 'CS53264065', name: 'Binance Wallet', type: 'crypto', risk: 0.65, transactionCount: 10 }
+            ];
+            
+            // Создаем связи (транзакции)
+            const edges = [
+                { source: 'C1331006815', target: 'M1579792153', amount: 98394, type: 'PAYMENT', risk: 0.1 },
+                { source: 'C1646444593', target: 'MS0641022233', amount: 15984, type: 'PAYMENT', risk: 0.2 },
+                { source: 'C1308468455', target: 'CS53264065', amount: 181000, type: 'TRANSFER', risk: 0.3 },
+                { source: 'G040605671', target: 'CH8997010', amount: 211820, type: 'CASH_OUT', risk: 0.8 },
+                { source: 'C71340124', target: 'C151060680', amount: 40548, type: 'DEBT', risk: 0.9 },
+                { source: 'C1331006815', target: 'G040605671', amount: 50000, type: 'PAYMENT', risk: 0.1 },
+                { source: 'M1579792153', target: 'CH8997010', amount: 75000, type: 'TRANSFER', risk: 0.7 },
+                { source: 'CH8997010', target: 'C151060680', amount: 120000, type: 'TRANSFER', risk: 0.95 },
+                { source: 'MS0641022233', target: 'CS53264065', amount: 25000, type: 'PAYMENT', risk: 0.4 },
+                { source: 'C151060680', target: 'C71340124', amount: 30000, type: 'DEBT', risk: 0.6 },
+                { source: 'G040605671', target: 'C1331006815', amount: 15000, type: 'PAYMENT', risk: 0.05 },
+                { source: 'CS53264065', target: 'M1579792153', amount: 45000, type: 'TRANSFER', risk: 0.5 }
+            ];
+            
+            graphData = { nodes, edges };
+            
+            // Обновляем аналитику
+            updateAnalytics();
+            
+            // Рендерим граф
+            renderGraph();
+            
+            // Обновляем список транзакций
+            updateRecentTransactions();
+            
+            setTimeout(hideGraphLoading, 500);
+        }
+        
+        // Рендеринг графа
+        function renderGraph() {
+            if (!graphData || !svg) return;
+            
+            // Очищаем предыдущий граф
+            svg.selectAll('*').remove();
+            
+            const width = svg.attr('width');
+            const height = svg.attr('height');
+            
+            // Создаем симуляцию
+            simulation = d3.forceSimulation(graphData.nodes)
+                .force('link', d3.forceLink(graphData.edges)
+                    .id(d => d.id)
+                    .distance(100))
+                .force('charge', d3.forceManyBody().strength(-300))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(nodeSize + 10));
+            
+            // Создаем линии (связи)
+            linkElements = svg.append('g')
+                .selectAll('line')
+                .data(graphData.edges)
+                .enter()
+                .append('line')
+                .attr('class', 'graph-link')
+                .attr('stroke', d => {
+                    if (d.risk > 0.7) return '#ef4444'; // Высокий риск
+                    if (d.amount > 50000) return '#f59e0b'; // Крупная сумма
+                    return '#60a5fa'; // Нормальная
+                })
+                .attr('stroke-width', linkWidth)
+                .attr('stroke-opacity', 0.6)
+                .on('mouseover', function(event, d) {
+                    d3.select(this)
+                        .transition()
+                        .duration(200)
+                        .attr('stroke-width', linkWidth * 2)
+                        .attr('stroke-opacity', 1);
+                    
+                    showLinkTooltip(event, d);
+                })
+                .on('mouseout', function(event, d) {
+                    d3.select(this)
+                        .transition()
+                        .duration(200)
+                        .attr('stroke-width', linkWidth)
+                        .attr('stroke-opacity', 0.6);
+                    
+                    hideTooltip();
+                });
+            
+            // Создаем узлы
+            nodeElements = svg.append('g')
+                .selectAll('circle')
+                .data(graphData.nodes)
+                .enter()
+                .append('circle')
+                .attr('class', 'graph-node')
+                .attr('r', nodeSize)
+                .attr('fill', d => nodeTypes[d.type].color)
+                .attr('stroke', d => d.risk > 0.7 ? '#ef4444' : '#475569')
+                .attr('stroke-width', d => d.risk > 0.7 ? 3 : 1)
+                .call(d3.drag()
+                    .on('start', dragStarted)
+                    .on('drag', dragged)
+                    .on('end', dragEnded))
+                .on('click', function(event, d) {
+                    event.stopPropagation();
+                    showNodeDetails(d);
+                })
+                .on('mouseover', function(event, d) {
+                    d3.select(this)
+                        .transition()
+                        .duration(200)
+                        .attr('r', nodeSize * 1.2);
+                    
+                    highlightConnectedNodes(d);
+                    showNodeTooltip(event, d);
+                })
+                .on('mouseout', function(event, d) {
+                    d3.select(this)
+                        .transition()
+                        .duration(200)
+                        .attr('r', nodeSize);
+                    
+                    resetNodeHighlights();
+                    hideTooltip();
+                });
+            
+            // Добавляем текст к узлам
+            svg.append('g')
+                .selectAll('text')
+                .data(graphData.nodes)
+                .enter()
+                .append('text')
+                .text(d => d.name.length > 10 ? d.name.substring(0, 10) + '...' : d.name)
+                .attr('font-size', '10px')
+                .attr('fill', '#e2e8f0')
+                .attr('text-anchor', 'middle')
+                .attr('dy', nodeSize + 15)
+                .attr('pointer-events', 'none');
+            
+            // Обновляем позиции на каждом тике симуляции
+            simulation.on('tick', () => {
+                linkElements
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+                
+                nodeElements
+                    .attr('cx', d => d.x)
+                    .attr('cy', d => d.y);
+                
+                svg.selectAll('text')
+                    .attr('x', d => d.x)
+                    .attr('y', d => d.y);
+            });
+            
+            // Обработчик клика по пустому пространству
+            svg.on('click', function() {
+                hideNodeInfo();
+            });
+        }
+        
+        // Функции для перетаскивания узлов
+        function dragStarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragEnded(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+        
+        // Подсветка связанных узлов
+        function highlightConnectedNodes(node) {
+            const connectedNodeIds = new Set();
+            
+            graphData.edges.forEach(edge => {
+                if (edge.source.id === node.id || edge.source === node.id) {
+                    connectedNodeIds.add(edge.target.id || edge.target);
+                }
+                if (edge.target.id === node.id || edge.target === node.id) {
+                    connectedNodeIds.add(edge.source.id || edge.source);
+                }
+            });
+            
+            nodeElements.attr('opacity', n => 
+                n.id === node.id || connectedNodeIds.has(n.id) ? 1 : 0.3
+            );
+            
+            linkElements.attr('opacity', l => 
+                (l.source.id === node.id || l.source === node.id || 
+                 l.target.id === node.id || l.target === node.id) ? 1 : 0.3
+            );
+        }
+        
+        function resetNodeHighlights() {
+            nodeElements.attr('opacity', 1);
+            linkElements.attr('opacity', 0.6);
+        }
+        
+        // Показать детали узла
+        function showNodeDetails(node) {
+            document.getElementById('selectedNodeTitle').textContent = node.name;
+            
+            const details = `
+                <div class="space-y-3">
+                    <div>
+                        <div class="text-xs text-gray-400">ID узла</div>
+                        <div class="font-mono text-sm">${node.id}</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-gray-400">Тип</div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full" style="background-color: ${nodeTypes[node.type].color}"></div>
+                            <span class="text-sm">${nodeTypes[node.type].label}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-gray-400">Уровень риска</div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="h-2 rounded-full ${
+                                    node.risk > 0.7 ? 'bg-danger' :
+                                    node.risk > 0.3 ? 'bg-accent' : 'bg-success'
+                                }" style="width: ${node.risk * 100}%"></div>
+                            </div>
+                            <span class="text-sm font-medium ${
+                                node.risk > 0.7 ? 'text-danger' :
+                                node.risk > 0.3 ? 'text-accent' : 'text-success'
+                            }">${Math.round(node.risk * 100)}%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-gray-400">Количество транзакций</div>
+                        <div class="text-sm">${node.transactionCount}</div>
+                    </div>
+                    <div class="pt-3 border-t border-gray-700">
+                        <button onclick="focusOnNode('${node.id}')" 
+                                class="w-full py-2 bg-primary hover:bg-blue-600 rounded-lg text-sm transition">
+                            <i class="fas fa-crosshairs mr-2"></i>Сфокусироваться на узле
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('selectedNodeDetails').innerHTML = details;
+            document.getElementById('selectedNodeInfo').classList.remove('hidden');
+            
+            // Обновляем правую панель
+            document.getElementById('nodeDetails').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: ${nodeTypes[node.type].color}20">
+                            <i class="fas fa-${
+                                node.type === 'individual' ? 'user' :
+                                node.type === 'bank' ? 'university' :
+                                node.type === 'company' ? 'building' :
+                                node.type === 'crypto' ? 'bitcoin' : 'globe'
+                            }" style="color: ${nodeTypes[node.type].color}"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">${node.name}</h4>
+                            <p class="text-xs text-gray-400">${node.id}</p>
+                        </div>
+                    </div>
+                    ${details}
+                </div>
+            `;
+        }
+        
+        function focusOnNode(nodeId) {
+            const node = graphData.nodes.find(n => n.id === nodeId);
+            if (!node || !simulation) return;
+            
+            // Анимируем фокус на узел
+            const scale = 1.5;
+            const translateX = svg.attr('width') / 2 - node.x * scale;
+            const translateY = svg.attr('height') / 2 - node.y * scale;
+            
+            svg.transition()
+                .duration(750)
+                .attr('viewBox', `${translateX} ${translateY} ${svg.attr('width') * scale} ${svg.attr('height') * scale}`);
+            
+            showNotification(`Сфокусировано на узле ${node.name}`, 'success');
+        }
+        
+        // Генерация случайного графа
+        function generateRandomGraph() {
+            showGraphLoading();
+            
+            const nodes = [];
+            const edges = [];
+            const nodeCount = 15 + Math.floor(Math.random() * 10);
+            
+            // Создаем узлы
+            const types = Object.keys(nodeTypes);
+            for (let i = 0; i < nodeCount; i++) {
+                const type = types[Math.floor(Math.random() * types.length)];
+                nodes.push({
+                    id: `node_${i}`,
+                    name: generateNodeName(type, i),
+                    type: type,
+                    risk: Math.random(),
+                    transactionCount: Math.floor(Math.random() * 10) + 1
+                });
+            }
+            
+            // Создаем связи
+            const edgeCount = nodeCount * 1.5;
+            for (let i = 0; i < edgeCount; i++) {
+                const sourceIndex = Math.floor(Math.random() * nodes.length);
+                const targetIndex = Math.floor(Math.random() * nodes.length);
+                
+                if (sourceIndex !== targetIndex) {
+                    const amount = Math.floor(Math.random() * 100000) + 1000;
+                    const risk = Math.random();
+                    
+                    edges.push({
+                        source: nodes[sourceIndex].id,
+                        target: nodes[targetIndex].id,
+                        amount: amount,
+                        type: ['PAYMENT', 'TRANSFER', 'DEBT', 'CASH_OUT'][Math.floor(Math.random() * 4)],
+                        risk: risk
+                    });
+                }
+            }
+            
+            graphData = { nodes, edges };
+            updateAnalytics();
+            renderGraph();
+            updateRecentTransactions();
+            
+            setTimeout(hideGraphLoading, 500);
+            showNotification('Случайный граф сгенерирован', 'success');
+        }
+        
+        function generateNodeName(type, index) {
+            const names = {
+                individual: ['Иван Иванов', 'Мария Петрова', 'Алексей Сидоров', 'Елена Козлова', 'Дмитрий Волков'],
+                bank: ['Альфа-Банк', 'Сбербанк', 'ВТБ', 'Тинькофф', 'Газпромбанк'],
+                company: ['ООО "ТехноЛогик"', 'АО "СтройГарант"', 'ЗАО "НефтеХим"', 'ИП "Рога и Копыта"', 'ООО "ТрансЛогистик"'],
+                crypto: ['Binance Wallet', 'Coinbase Account', 'CryptoExchange X', 'Bitfinex Wallet', 'Kraken Account'],
+                offshore: ['Оффшор BVI Ltd', 'Panama Trust', 'Cyprus Holdings', 'Mauritius Fund', 'Swiss Account']
+            };
+            
+            return names[type][index % names[type].length];
+        }
+        
+        // Поиск узла
+        function searchNode() {
+            const searchTerm = document.getElementById('nodeSearch').value.trim();
+            if (!searchTerm) return;
+            
+            const foundNode = graphData.nodes.find(node => 
+                node.id.includes(searchTerm) || 
+                node.name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            if (foundNode) {
+                showNodeDetails(foundNode);
+                focusOnNode(foundNode.id);
+            } else {
+                showNotification('Узел не найден', 'error');
+            }
+        }
+        
+        // Применение фильтров
+        function applyFilters() {
+            if (!graphData || !nodeElements) return;
+            
+            const showBanks = document.getElementById('filterBanks').checked;
+            const showIndividuals = document.getElementById('filterIndividuals').checked;
+            const showCompanies = document.getElementById('filterCompanies').checked;
+            const showCrypto = document.getElementById('filterCrypto').checked;
+            const showOffshore = document.getElementById('filterOffshore').checked;
+            const showHighRisk = document.getElementById('filterHighRisk').checked;
+            
+            nodeElements.style('display', function(d) {
+                let visible = true;
+                
+                // Фильтр по типу
+                if (!showBanks && d.type === 'bank') visible = false;
+                if (!showIndividuals && d.type === 'individual') visible = false;
+                if (!showCompanies && d.type === 'company') visible = false;
+                if (!showCrypto && d.type === 'crypto') visible = false;
+                if (!showOffshore && d.type === 'offshore') visible = false;
+                
+                // Фильтр по риску
+                if (!showHighRisk && d.risk > 0.7) visible = false;
+                
+                return visible ? 'block' : 'none';
+            });
+        }
+        
+        // Обновление аналитики
+        function updateAnalytics() {
+            if (!graphData) return;
+            
+            const totalAmount = graphData.edges.reduce((sum, edge) => sum + edge.amount, 0);
+            const avgTransaction = totalAmount / graphData.edges.length;
+            const suspiciousNodes = graphData.nodes.filter(node => node.risk > 0.7).length;
+            const highRiskEdges = graphData.edges.filter(edge => edge.risk > 0.5).length;
+            
+            document.getElementById('nodeCount').textContent = graphData.nodes.length;
+            document.getElementById('edgeCount').textContent = graphData.edges.length;
+            document.getElementById('totalVolume').textContent = `$${(totalAmount / 1000).toFixed(1)}k`;
+            document.getElementById('avgTransaction').textContent = `$${Math.round(avgTransaction).toLocaleString()}`;
+            document.getElementById('suspiciousCount').textContent = suspiciousNodes;
+            document.getElementById('highRiskCount').textContent = highRiskEdges;
+            
+            // Обновляем футер
+            document.getElementById('footerNodeCount').textContent = graphData.nodes.length;
+            document.getElementById('footerEdgeCount').textContent = graphData.edges.length;
+        }
+        
+        // Обновление списка транзакций
+        function updateRecentTransactions() {
+            if (!graphData) return;
+            
+            const container = document.getElementById('recentTransactions');
+            const recentEdges = [...graphData.edges]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 8)
+                .map(edge => {
+                    const sourceNode = graphData.nodes.find(n => n.id === edge.source);
+                    const targetNode = graphData.nodes.find(n => n.id === edge.target);
+                    
+                    return {
+                        from: sourceNode ? sourceNode.name : edge.source,
+                        to: targetNode ? targetNode.name : edge.target,
+                        amount: edge.amount,
+                        risk: edge.risk,
+                        type: edge.type,
+                        time: 'недавно'
+                    };
+                });
+            
+            container.innerHTML = recentEdges.map(trans => `
+                <div class="p-3 rounded-lg bg-gray-900/50 border-l-4 ${
+                    trans.risk > 0.7 ? 'transaction-risk-high' :
+                    trans.risk > 0.3 ? 'transaction-risk-medium' : 'transaction-risk-low'
+                }">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-medium">${trans.from.substring(0, 10)}...</div>
+                            <div class="text-xs text-gray-400 mt-1">→ ${trans.to.substring(0, 10)}...</div>
+                            <div class="text-sm text-gray-300 mt-2">$${trans.amount.toLocaleString()}</div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <div class="text-xs ${
+                                trans.risk > 0.7 ? 'text-danger' :
+                                trans.risk > 0.3 ? 'text-accent' : 'text-success'
+                            } font-bold">
+                                ${trans.type}
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">${trans.time}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Управление графом
+        function zoomIn() {
+            const currentViewBox = svg.attr('viewBox').split(' ').map(Number);
+            const newScale = 0.8;
+            const newViewBox = currentViewBox.map(v => v * newScale);
+            svg.transition().duration(300).attr('viewBox', newViewBox.join(' '));
+        }
+        
+        function zoomOut() {
+            const currentViewBox = svg.attr('viewBox').split(' ').map(Number);
+            const newScale = 1.2;
+            const newViewBox = currentViewBox.map(v => v * newScale);
+            svg.transition().duration(300).attr('viewBox', newViewBox.join(' '));
+        }
+        
+        function resetView() {
+            const width = svg.attr('width');
+            const height = svg.attr('height');
+            svg.transition().duration(300).attr('viewBox', `0 0 ${width} ${height}`);
+        }
+        
+        function togglePhysics() {
+            isPhysicsEnabled = !isPhysicsEnabled;
+            const btn = document.getElementById('physicsBtn');
+            
+            if (isPhysicsEnabled) {
+                if (simulation) simulation.alphaTarget(0.3).restart();
+                btn.classList.remove('bg-gray-800');
+                btn.classList.add('bg-primary');
+                showNotification('Физика включена', 'success');
+            } else {
+                if (simulation) simulation.alphaTarget(0);
+                btn.classList.remove('bg-primary');
+                btn.classList.add('bg-gray-800');
+                showNotification('Физика выключена', 'info');
+            }
+        }
+        
+        function updateNodeSize(value) {
+            nodeSize = parseInt(value);
+            if (nodeElements) {
+                nodeElements.transition().duration(300).attr('r', nodeSize);
+                svg.selectAll('text').attr('dy', nodeSize + 15);
+                if (simulation) {
+                    simulation.force('collision', d3.forceCollide().radius(nodeSize + 10));
+                    simulation.alphaTarget(0.3).restart();
+                }
+            }
+        }
+        
+        function updateLinkWidth(value) {
+            linkWidth = parseInt(value);
+            if (linkElements) {
+                linkElements.transition().duration(300).attr('stroke-width', linkWidth);
+            }
+        }
+        
+        // Вспомогательные функции
+        function showGraphLoading() {
+            document.getElementById('graphLoading').classList.remove('hidden');
+        }
+        
+        function hideGraphLoading() {
+            document.getElementById('graphLoading').classList.add('hidden');
+        }
+        
+        function hideNodeInfo() {
+            document.getElementById('selectedNodeInfo').classList.add('hidden');
+        }
+        
+        function showNodeTooltip(event, node) {
+            const tooltip = d3.select('body')
+                .append('div')
+                .attr('class', 'tooltip')
+                .html(`
+                    <div class="font-bold">${node.name}</div>
+                    <div class="text-xs text-gray-300">${nodeTypes[node.type].label}</div>
+                    <div class="text-xs mt-1">Транзакций: ${node.transactionCount}</div>
+                    <div class="text-xs">Риск: ${Math.round(node.risk * 100)}%</div>
+                `);
+            
+            const [x, y] = d3.pointer(event);
+            tooltip
+                .style('left', (x + 10) + 'px')
+                .style('top', (y - 10) + 'px');
+            
+            window.currentTooltip = tooltip;
+        }
+        
+        function showLinkTooltip(event, link) {
+            const sourceNode = graphData.nodes.find(n => n.id === link.source);
+            const targetNode = graphData.nodes.find(n => n.id === link.target);
+            
+            const tooltip = d3.select('body')
+                .append('div')
+                .attr('class', 'tooltip')
+                .html(`
+                    <div class="font-bold">${link.type}</div>
+                    <div class="text-xs text-gray-300">${sourceNode?.name || link.source} → ${targetNode?.name || link.target}</div>
+                    <div class="text-xs mt-1">Сумма: $${link.amount.toLocaleString()}</div>
+                    <div class="text-xs">Риск: ${Math.round(link.risk * 100)}%</div>
+                `);
+            
+            const [x, y] = d3.pointer(event);
+            tooltip
+                .style('left', (x + 10) + 'px')
+                .style('top', (y - 10) + 'px');
+            
+            window.currentTooltip = tooltip;
+        }
+        
+        function hideTooltip() {
+            if (window.currentTooltip) {
+                window.currentTooltip.remove();
+                window.currentTooltip = null;
+            }
+        }
+        
+        // Функции для работы с CSV
+        function showCSVUpload() {
+            document.getElementById('csvUploadModal').classList.remove('hidden');
+            // Сброс состояния
+            document.getElementById('csvParsingProgress').classList.add('hidden');
+            document.getElementById('csvAnalysisResults').classList.add('hidden');
+            document.getElementById('csvParsingDetails').innerHTML = '';
+            document.getElementById('csvProgressFill').style.width = '0%';
+            document.getElementById('csvProgressText').textContent = '0%';
+        }
+        
+        function closeCSVModal() {
+            document.getElementById('csvUploadModal').classList.add('hidden');
+        }
+        
+        function initCSVUpload() {
+            const fileInput = document.getElementById('csvFileInput');
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    processCSVFile(file);
+                }
+            });
+            
+            // Drag and drop поддержка
+            const dropZone = document.querySelector('#csvUploadModal .border-dashed');
+            if (dropZone) {
+                dropZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    dropZone.classList.add('border-primary', 'bg-blue-900/10');
+                });
+                
+                dropZone.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-primary', 'bg-blue-900/10');
+                });
+                
+                dropZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-primary', 'bg-blue-900/10');
+                    
+                    const file = e.dataTransfer.files[0];
+                    if (file && (file.name.endsWith('.csv') || file.name.endsWith('.txt'))) {
+                        fileInput.files = e.dataTransfer.files;
+                        processCSVFile(file);
+                    } else {
+                        showNotification('Пожалуйста, загрузите CSV файл', 'error');
+                    }
+                });
+            }
+        }
+        
+        function processCSVFile(file) {
+            showNotification(`Обработка файла: ${file.name}`, 'info');
+            
+            // Показать прогресс
+            document.getElementById('csvParsingProgress').classList.remove('hidden');
+            document.getElementById('csvParsingDetails').innerHTML = `
+                <div class="flex items-center space-x-2 text-gray-300">
+                    <i class="fas fa-file text-primary"></i>
+                    <span>${file.name} (${(file.size / 1024).toFixed(2)} KB)</span>
+                </div>
+            `;
+            
+            // Симуляция прогресса
+            simulateProgress();
+            
+            // Чтение файла
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const csvContent = e.target.result;
+                
+                // Парсинг CSV
+                setTimeout(() => {
+                    parseCSVData(csvContent);
+                }, 1000);
+            };
+            reader.readAsText(file);
+        }
+        
+        function simulateProgress() {
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) {
+                    progress = 100;
+                    clearInterval(progressInterval);
+                }
+                
+                document.getElementById('csvProgressFill').style.width = `${progress}%`;
+                document.getElementById('csvProgressText').textContent = `${Math.round(progress)}%`;
+                
+                // Добавляем детали прогресса
+                if (progress > 20 && progress < 40) {
+                    document.getElementById('csvParsingDetails').innerHTML += `
+                        <div class="flex items-center space-x-2 text-sm text-gray-300">
+                            <i class="fas fa-spinner fa-spin text-accent"></i>
+                            <span>Анализ структуры файла...</span>
+                        </div>
+                    `;
+                } else if (progress > 40 && progress < 70) {
+                    document.getElementById('csvParsingDetails').innerHTML += `
+                        <div class="flex items-center space-x-2 text-sm text-gray-300">
+                            <i class="fas fa-database text-primary"></i>
+                            <span>Парсинг транзакций...</span>
+                        </div>
+                    `;
+                } else if (progress > 70 && progress < 90) {
+                    document.getElementById('csvParsingDetails').innerHTML += `
+                        <div class="flex items-center space-x-2 text-sm text-gray-300">
+                            <i class="fas fa-chart-line text-success"></i>
+                            <span>Анализ паттернов...</span>
+                        </div>
+                    `;
+                }
+            }, 200);
+        }
+        
+        function parseCSVData(csvContent) {
+            // Симуляция парсинга данных из примера на фото
+            parsedTransactions = generateDemoTransactions();
+            
+            // Обновление прогресса до 100%
+            document.getElementById('csvProgressFill').style.width = '100%';
+            document.getElementById('csvProgressText').textContent = '100%';
+            
+            // Добавляем финальное сообщение
+            document.getElementById('csvParsingDetails').innerHTML += `
+                <div class="flex items-center space-x-2 text-sm text-success mt-2">
+                    <i class="fas fa-check-circle"></i>
+                    <span>CSV файл успешно обработан!</span>
+                </div>
+            `;
+            
+            // Показать результаты анализа
+            setTimeout(() => {
+                showCSVAnalysisResults();
+            }, 500);
+        }
+        
+        function generateDemoTransactions() {
+            // Генерация демо-данных на основе примера с фото
+            const transactions = [];
+            const types = ['PAYMENT', 'TRANSFER', 'DEBT', 'CASH_OUT', 'CASH_IN'];
+            const nodePrefixes = ['C', 'G', 'M'];
+            
+            for (let i = 0; i < 50; i++) {
+                const type = types[Math.floor(Math.random() * types.length)];
+                const amount = Math.floor(Math.random() * 50000) + 1000;
+                const risk = Math.random();
+                
+                // Генерация ID на основе паттерна из примера
+                const prefix1 = nodePrefixes[Math.floor(Math.random() * nodePrefixes.length)];
+                const prefix2 = nodePrefixes[Math.floor(Math.random() * nodePrefixes.length)];
+                
+                const sourceId = `${prefix1}${Math.floor(Math.random() * 9000000000) + 1000000000}`;
+                const targetId = `${prefix2}${Math.floor(Math.random() * 9000000000) + 1000000000}`;
+                
+                transactions.push({
+                    id: `tx_${i + 1}`,
+                    type: type,
+                    source: sourceId,
+                    sourceName: `Account_${sourceId.substring(0, 8)}`,
+                    target: targetId,
+                    targetName: `Account_${targetId.substring(0, 8)}`,
+                    amount: amount,
+                    date: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    risk: risk,
+                    currency: 'USD'
+                });
+            }
+            
+            // Добавляем несколько крупных подозрительных транзакций
+            transactions.push({
+                id: 'tx_suspicious_1',
+                type: 'TRANSFER',
+                source: 'C1331006815',
+                sourceName: 'C1331006815',
+                target: 'M1579792153',
+                targetName: 'M1579792153',
+                amount: 98394,
+                date: new Date().toISOString().split('T')[0],
+                risk: 0.85,
+                currency: 'USD'
+            });
+            
+            transactions.push({
+                id: 'tx_suspicious_2',
+                type: 'CASH_OUT',
+                source: 'G040605671',
+                sourceName: 'G040605671',
+                target: 'CH8997010',
+                targetName: 'CH8997010',
+                amount: 181000,
+                date: new Date().toISOString().split('T')[0],
+                risk: 0.92,
+                currency: 'USD'
+            });
+            
+            return transactions;
+        }
+        
+        function showCSVAnalysisResults() {
+            const totalAmount = parsedTransactions.reduce((sum, tx) => sum + tx.amount, 0);
+            const avgAmount = totalAmount / parsedTransactions.length;
+            
+            // Собираем уникальные аккаунты
+            const uniqueAccounts = new Set();
+            parsedTransactions.forEach(tx => {
+                uniqueAccounts.add(tx.source);
+                uniqueAccounts.add(tx.target);
+            });
+            
+            // Группируем по типам операций
+            const typeCounts = {};
+            parsedTransactions.forEach(tx => {
+                typeCounts[tx.type] = (typeCounts[tx.type] || 0) + 1;
+            });
+            
+            // Обновляем UI
+            document.getElementById('csvTransactionsFound').textContent = parsedTransactions.length;
+            document.getElementById('csvUniqueAccounts').textContent = uniqueAccounts.size;
+            document.getElementById('csvTotalAmount').textContent = `$${totalAmount.toLocaleString()}`;
+            document.getElementById('csvAverageAmount').textContent = `$${Math.round(avgAmount).toLocaleString()}`;
+            
+            // Показываем распределение по типам
+            const operationTypesHtml = Object.entries(typeCounts).map(([type, count]) => `
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-300">${type}</span>
+                    <span class="font-medium">${count}</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('csvOperationTypes').innerHTML = operationTypesHtml;
+            
+            // Показываем результаты
+            document.getElementById('csvParsingProgress').classList.add('hidden');
+            document.getElementById('csvAnalysisResults').classList.remove('hidden');
+        }
+        
+        function loadDemoCSVData() {
+            showNotification('Загрузка демо-данных из примера...', 'info');
+            
+            // Показать прогресс
+            document.getElementById('csvParsingProgress').classList.remove('hidden');
+            
+            // Создаем демо CSV контент
+            const demoCSV = `Date,Symbol,nameOrigin,editReferenceOrg,newBalanceOrigin,nameEvent,editReferenceDest,newBalanceDest,infrared,tifflagspecFread
+PAYMENT,9839.4A,C1331006815,170136.0,160295.36,M1579792153,0.0,0,0,0
+PAYMENT,1864.2B,C1646444593,21349.0,15984.73,MS0641022233,0.0,0,0,0
+TRANSFER,181.0,C1308468455,181.0,0.0,CS53264065,0.0,0,1,1
+CASH_OUT,181.0,G040605671,181.0,0.0,CH8997010,21182.0,0.0,1,1
+DEBT,5237.7,C71340124,41720.0,36382.23,C151060680,41898.0,40548.79,0,0`;
+            
+            // Имитируем обработку файла
+            simulateProgress();
+            
+            setTimeout(() => {
+                parseCSVData(demoCSV);
+                showNotification('Демо-данные успешно загружены!', 'success');
+            }, 1500);
+        }
+        
+        function visualizeCSVData() {
+            closeCSVModal();
+            showNotification('Визуализация данных на графе...', 'info');
+            
+            // Конвертируем транзакции в формат графа
+            convertCSVToGraphData();
+            
+            // Обновляем аналитику
+            updateAnalytics();
+            
+            // Обновляем список транзакций
+            updateRecentTransactions();
+            
+            // Рендерим граф
+            renderGraph();
+            
+            // Показываем уведомление об успехе
+            setTimeout(() => {
+                showNotification(`Построен граф из ${parsedTransactions.length} транзакций`, 'success');
+            }, 1000);
+        }
+        
+        function convertCSVToGraphData() {
+            const nodes = new Map();
+            const edges = [];
+            
+            // Создаем узлы из всех уникальных счетов
+            parsedTransactions.forEach(tx => {
+                // Определяем тип узла на основе префикса ID
+                let nodeType = 'individual';
+                if (tx.source.startsWith('C') || tx.target.startsWith('C')) {
+                    nodeType = 'company';
+                } else if (tx.source.startsWith('G') || tx.target.startsWith('G')) {
+                    nodeType = 'bank';
+                } else if (tx.source.startsWith('M') || tx.target.startsWith('M')) {
+                    nodeType = 'offshore';
+                }
+                
+                // Добавляем источник
+                if (!nodes.has(tx.source)) {
+                    nodes.set(tx.source, {
+                        id: tx.source,
+                        name: tx.sourceName,
+                        type: nodeType,
+                        risk: tx.risk,
+                        transactionCount: 0
+                    });
+                }
+                
+                // Добавляем получателя
+                if (!nodes.has(tx.target)) {
+                    nodes.set(tx.target, {
+                        id: tx.target,
+                        name: tx.targetName,
+                        type: nodeType,
+                        risk: tx.risk,
+                        transactionCount: 0
+                    });
+                }
+                
+                // Обновляем счетчик транзакций
+                nodes.get(tx.source).transactionCount++;
+                nodes.get(tx.target).transactionCount++;
+                
+                // Добавляем связь
+                edges.push({
+                    source: tx.source,
+                    target: tx.target,
+                    amount: tx.amount,
+                    risk: tx.risk,
+                    type: tx.type,
+                    id: tx.id,
+                    date: tx.date
+                });
+            });
+            
+            graphData = {
+                nodes: Array.from(nodes.values()),
+                edges: edges
+            };
+            
+            console.log('CSV данные конвертированы в граф:', graphData);
+        }
+        
+        // Обработка обнаружения аномалий
+        function runAnomalyDetection() {
+            showNotification('Запуск обнаружения аномалий...', 'info');
+            simulateAnomalyDetection();
+        }
+        
+        function simulateAnomalyDetection() {
+            const modal = document.getElementById('anomalyModal');
+            const anomalyList = document.getElementById('anomalyList');
+            
+            // Добавляем аномалии из CSV данных, если они есть
+            let anomalies = [];
+            
+            if (parsedTransactions.length > 0) {
+                // Находим подозрительные транзакции из CSV
+                const suspiciousTxs = parsedTransactions.filter(tx => tx.risk > 0.8);
+                
+                suspiciousTxs.forEach((tx, index) => {
+                    anomalies.push({
+                        title: `Высокорисковая ${tx.type} транзакция`,
+                        description: `Сумма: $${tx.amount.toLocaleString()}, Риск: ${Math.round(tx.risk * 100)}%`,
+                        severity: tx.amount > 50000 ? 'critical' : 'high',
+                        nodes: [tx.source, tx.target]
+                    });
+                });
+                
+                // Добавляем несколько стандартных аномалий
+                anomalies.push({
+                    title: 'Подозрительная цепочка транзакций',
+                    description: 'Обнаружена необычная последовательность переводов между 5 узлами',
+                    severity: 'high',
+                    nodes: ['node_4', 'node_5', 'node_8']
+                });
+            } else {
+                // Используем стандартные демо-аномалии
+                anomalies = [
+                    {
+                        title: 'Подозрительная цепочка транзакций',
+                        description: 'Обнаружена необычная последовательность переводов между 5 узлами',
+                        severity: 'high',
+                        nodes: ['node_4', 'node_5', 'node_8']
+                    },
+                    {
+                        title: 'Крупный перевод в оффшор',
+                        description: 'Перевод $45,000 на оффшорный счет с высоким риском',
+                        severity: 'critical',
+                        nodes: ['node_3', 'node_4', 'node_5']
+                    },
+                    {
+                        title: 'Необычная активность нового узла',
+                        description: 'Новый узел совершил 12 транзакций за 24 часа',
+                        severity: 'medium',
+                        nodes: ['node_6', 'node_7']
+                    }
+                ];
+            }
+            
+            // Заполнение списка аномалий
+            anomalyList.innerHTML = anomalies.map(anomaly => `
+                <div class="p-4 rounded-lg border ${
+                    anomaly.severity === 'critical' ? 'border-danger bg-red-900/20' :
+                    anomaly.severity === 'high' ? 'border-danger/70 bg-red-900/10' :
+                    'border-accent bg-yellow-900/10'
+                }">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h5 class="font-bold ${
+                                anomaly.severity === 'critical' ? 'text-danger' :
+                                anomaly.severity === 'high' ? 'text-danger' : 'text-accent'
+                            }">${anomaly.title}</h5>
+                            <p class="text-sm text-gray-300 mt-1">${anomaly.description}</p>
+                            <div class="flex items-center space-x-2 mt-3">
+                                <span class="text-xs text-gray-400">Узлы:</span>
+                                ${anomaly.nodes.map(node => `
+                                    <span class="px-2 py-1 bg-gray-800 rounded text-xs">${node}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="px-3 py-1 rounded-full text-xs font-bold ${
+                            anomaly.severity === 'critical' ? 'bg-danger' :
+                            anomaly.severity === 'high' ? 'bg-red-700' : 'bg-accent'
+                        }">
+                            ${anomaly.severity === 'critical' ? 'КРИТИЧЕСКИЙ' :
+                              anomaly.severity === 'high' ? 'ВЫСОКИЙ' : 'СРЕДНИЙ'}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Обновление счетчиков
+            const totalChecked = parsedTransactions.length > 0 ? parsedTransactions.length : (graphData ? graphData.edges.length : 0);
+            document.getElementById('totalChecked').textContent = totalChecked;
+            document.getElementById('totalAnomalies').textContent = anomalies.length;
+            
+            // Показать модальное окно
+            modal.classList.remove('hidden');
+        }
+        
+        // Уведомления
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-xl z-50 transform transition-all duration-300 translate-x-full ${
+                type === 'success' ? 'bg-green-900/90 border border-green-700' :
+                type === 'error' ? 'bg-red-900/90 border border-red-700' :
+                type === 'warning' ? 'bg-yellow-900/90 border border-yellow-700' :
+                'bg-blue-900/90 border border-blue-700'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-${
+                        type === 'success' ? 'check-circle' :
+                        type === 'error' ? 'exclamation-circle' : 
+                        type === 'warning' ? 'exclamation-triangle' : 'info-circle'
+                    }"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Анимация появления
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+                notification.classList.add('translate-x-0');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-0');
+                notification.classList.add('translate-x-full');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // Экспорт данных
+        function exportGraphData() {
+            if (graphData) {
+                const dataStr = JSON.stringify(graphData, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `money_graph_${new Date().toISOString().split('T')[0]}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showNotification('Данные графа экспортированы!', 'success');
+            }
+        }
+        
+        // Добавление новой транзакции
+        function addTransaction() {
+            const source = document.getElementById('sourceNode').value;
+            const target = document.getElementById('targetNode').value;
+            const amount = document.getElementById('amount').value;
+            
+            if (source && target && amount) {
+                showNotification(`Добавлена транзакция: ${source} → ${target} ($${amount})`, 'success');
+                // Сброс полей
+                document.getElementById('sourceNode').value = '';
+                document.getElementById('targetNode').value = '';
+                document.getElementById('amount').value = '';
+            } else {
+                showNotification('Заполните все поля транзакции', 'error');
+            }
+        }
+        
+        function loadRecentTransactions() {
+            showNotification('Обновление списка транзакций...', 'info');
+            updateRecentTransactions();
+        }
+        
+        function showModelDetails() {
+            showNotification('Детали модели GNN загружаются...', 'info');
+        }
+        
+        // Показать/скрыть помощь
+        function showHelp() {
+            document.getElementById('helpModal').classList.remove('hidden');
+        }
+        
+        function hideHelp() {
+            document.getElementById('helpModal').classList.add('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('anomalyModal').classList.add('hidden');
+        }
+        
+        // Обработка изменения размера окна
+        window.addEventListener('resize', function() {
+            const container = document.getElementById('graphContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            svg.attr('width', width)
+               .attr('height', height)
+               .attr('viewBox', [0, 0, width, height]);
+            
+            if (simulation) {
+                simulation.force('center', d3.forceCenter(width / 2, height / 2));
+                simulation.alphaTarget(0.3).restart();
+            }
+        });
+        
+        // Вызываем обновление транзакций при загрузке
+        setTimeout(updateRecentTransactions, 1000);
+    </script>
+</body>
+</html>

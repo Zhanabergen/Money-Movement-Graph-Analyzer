@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyFlow Graph | API Reference</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        /* Стили для API Reference страницы */
+        .api-reference-page {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Навигация */
+        .api-nav {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #38bdf8;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-back:hover {
+            color: #7dd3fc;
+            transform: translateX(-3px);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-badge {
+            background: linear-gradient(135deg, #38bdf8, #3b82f6);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        /* Основной контент */
+        .api-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .api-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .api-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .api-subtitle {
+            font-size: 1.125rem;
+            color: #94a3b8;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Быстрая навигация */
+        .api-quick-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .api-nav-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            text-decoration: none;
+            color: #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .api-nav-card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+            box-shadow: 0 10px 30px -10px rgba(56, 189, 248, 0.3);
+        }
+
+        .api-nav-card i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Секции */
+        .api-section {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .api-section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .api-section-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .api-icon-container {
+            background: rgba(56, 189, 248, 0.1);
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* API Endpoints */
+        .api-endpoint {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .api-endpoint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .api-method {
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .api-method.get {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+
+        .api-method.post {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .api-method.put {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .api-method.delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .api-path {
+            font-family: 'Monaco', 'Consolas', monospace;
+            color: #7dd3fc;
+            font-size: 1.125rem;
+            word-break: break-all;
+        }
+
+        .api-description {
+            color: #94a3b8;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Параметры и ответы */
+        .api-params {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .api-params-title {
+            font-weight: 600;
+            color: #38bdf8;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .api-params-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .api-params-table th {
+            text-align: left;
+            padding: 0.75rem;
+            color: #7dd3fc;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .api-params-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+        }
+
+        .api-params-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .api-param-name {
+            font-family: 'Monaco', 'Consolas', monospace;
+            color: #7dd3fc;
+        }
+
+        .api-param-type {
+            color: #4ade80;
+            font-size: 0.875rem;
+        }
+
+        .api-param-required {
+            color: #f87171;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Примеры кода */
+        .api-code-block {
+            background: #0f172a;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .api-code-header {
+            background: rgba(56, 189, 248, 0.1);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .api-code-language {
+            color: #7dd3fc;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .api-code-copy {
+            background: rgba(56, 189, 248, 0.2);
+            border: none;
+            color: #7dd3fc;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .api-code-copy:hover {
+            background: rgba(56, 189, 248, 0.3);
+        }
+
+        .api-code-content {
+            padding: 1rem;
+            margin: 0;
+            overflow-x: auto;
+        }
+
+        .api-code-content code {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        /* Аутентификация */
+        .api-auth-card {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(30, 41, 59, 0.7));
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Скорость ограничений */
+        .api-rate-limits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .api-rate-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .api-rate-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Кнопки */
+        .api-back-to-top {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 3rem 0;
+        }
+
+        .api-back-to-top-btn {
+            background: linear-gradient(135deg, #38bdf8, #3b82f6);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .api-back-to-top-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.4);
+        }
+
+        .api-back-to-graph-btn {
+            background: rgba(30, 41, 59, 0.7);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .api-back-to-graph-btn:hover {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: #38bdf8;
+        }
+
+        /* Футер */
+        .api-footer {
+            background: rgba(15, 23, 42, 0.9);
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .api-footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .api-footer-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .api-footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .api-footer-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #38bdf8;
+        }
+
+        .api-footer-desc {
+            color: #94a3b8;
+            line-height: 1.6;
+            font-size: 0.875rem;
+        }
+
+        .api-footer-heading {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 1rem;
+        }
+
+        .api-footer-links {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .api-footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .api-footer-links a:hover {
+            color: #38bdf8;
+        }
+
+        .api-footer-bottom {
+            max-width: 1400px;
+            margin: 3rem auto 0;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(56, 189, 248, 0.1);
+            text-align: center;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .api-footer-version {
+            margin-top: 0.5rem;
+            color: #38bdf8;
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .api-title {
+                font-size: 2rem;
+            }
+            
+            .api-quick-nav {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .nav-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .api-section {
+                padding: 1.5rem;
+            }
+            
+            .api-back-to-top {
+                flex-direction: column;
+            }
+            
+            .api-endpoint-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .api-quick-nav {
+                grid-template-columns: 1fr;
+            }
+            
+            .api-main {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="api-reference-page">
+    <!-- Навигация -->
+    <nav class="api-nav">
+        <div class="nav-container">
+            <div class="nav-content">
+                <div class="nav-section">
+                    <a href="index.html" class="nav-back">
+                        <i class="fas fa-arrow-left text-blue-400 text-lg"></i>
+                        <span class="nav-back-text">Назад к графу</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-logo">
+                        <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                        <h1 class="nav-title">MoneyFlow Graph API</h1>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <span class="nav-badge">
+                        API v1.0
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="api-main">
+        <!-- Заголовок -->
+        <div class="api-header">
+            <h1 class="api-title">
+                API <span class="gnn-gradient-text">Reference</span>
+            </h1>
+            <p class="api-subtitle">
+                Полная документация по REST API для взаимодействия с MoneyFlow Graph системой.
+                Все эндпоинты требуют аутентификации и возвращают данные в формате JSON.
+            </p>
+        </div>
+
+        <!-- Быстрая навигация -->
+        <div class="api-quick-nav">
+            <a href="#authentication" class="api-nav-card">
+                <i class="fas fa-key text-blue-400"></i>
+                <span>Аутентификация</span>
+            </a>
+            <a href="#graph" class="api-nav-card">
+                <i class="fas fa-project-diagram text-green-400"></i>
+                <span>Графовые операции</span>
+            </a>
+            <a href="#nodes" class="api-nav-card">
+                <i class="fas fa-circle text-yellow-400"></i>
+                <span>Узлы</span>
+            </a>
+            <a href="#edges" class="api-nav-card">
+                <i class="fas fa-link text-purple-400"></i>
+                <span>Рёбра</span>
+            </a>
+            <a href="#analysis" class="api-nav-card">
+                <i class="fas fa-chart-line text-red-400"></i>
+                <span>Аналитика</span>
+            </a>
+            <a href="#gnn" class="api-nav-card">
+                <i class="fas fa-brain text-pink-400"></i>
+                <span>GNN Модель</span>
+            </a>
+        </div>
+
+        <!-- Аутентификация -->
+        <section id="authentication" class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-key text-2xl text-blue-400"></i>
+                </div>
+                <h2 class="api-section-title">Аутентификация</h2>
+            </div>
+            
+            <div class="api-auth-card">
+                <h3 class="text-xl font-bold mb-3 text-blue-100">JWT Аутентификация</h3>
+                <p class="text-gray-300 mb-4">
+                    Все запросы к API требуют JWT токена в заголовке Authorization. 
+                    Получите токен через эндпоинт авторизации.
+                </p>
+                
+                <div class="api-endpoint">
+                    <div class="api-endpoint-header">
+                        <div>
+                            <span class="api-method post">POST</span>
+                            <span class="api-path ml-4">/api/v1/auth/login</span>
+                        </div>
+                    </div>
+                    <p class="api-description">
+                        Аутентификация пользователя и получение JWT токена.
+                    </p>
+                    
+                    <div class="api-params">
+                        <div class="api-params-title">
+                            <i class="fas fa-database"></i>
+                            Параметры запроса
+                        </div>
+                        <table class="api-params-table">
+                            <thead>
+                                <tr>
+                                    <th>Параметр</th>
+                                    <th>Тип</th>
+                                    <th>Обязательный</th>
+                                    <th>Описание</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code class="api-param-name">email</code></td>
+                                    <td><span class="api-param-type">string</span></td>
+                                    <td><span class="api-param-required">Да</span></td>
+                                    <td>Email пользователя</td>
+                                </tr>
+                                <tr>
+                                    <td><code class="api-param-name">password</code></td>
+                                    <td><span class="api-param-type">string</span></td>
+                                    <td><span class="api-param-required">Да</span></td>
+                                    <td>Пароль</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="api-code-block">
+                        <div class="api-code-header">
+                            <span class="api-code-language">Пример запроса</span>
+                            <button class="api-code-copy">Копировать</button>
+                        </div>
+                        <pre class="api-code-content"><code>curl -X POST 'https://api.moneyflow-graph.com/api/v1/auth/login' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "user@example.com",
+    "password": "your_password"
+  }'</code></pre>
+                    </div>
+                    
+                    <div class="api-code-block mt-4">
+                        <div class="api-code-header">
+                            <span class="api-code-language">Пример ответа</span>
+                            <button class="api-code-copy">Копировать</button>
+                        </div>
+                        <pre class="api-code-content"><code>{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "expires_in": 86400,
+  "user": {
+    "id": "user_123",
+    "email": "user@example.com",
+    "role": "analyst"
+  }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <h4 class="text-lg font-semibold mb-3 text-blue-100">Использование токена</h4>
+                <div class="api-code-block">
+                    <div class="api-code-header">
+                        <span class="api-code-language">Пример запроса с токеном</span>
+                        <button class="api-code-copy">Копировать</button>
+                    </div>
+                    <pre class="api-code-content"><code>curl -X GET 'https://api.moneyflow-graph.com/api/v1/graph/nodes' \
+  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' \
+  -H 'Content-Type: application/json'</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Графовые операции -->
+        <section id="graph" class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-project-diagram text-2xl text-green-400"></i>
+                </div>
+                <h2 class="api-section-title">Графовые операции</h2>
+            </div>
+            
+            <!-- Получить полный граф -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method get">GET</span>
+                        <span class="api-path ml-4">/api/v1/graph/full</span>
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        Лимит: 100 запросов/час
+                    </div>
+                </div>
+                <p class="api-description">
+                    Получить полное представление финансового графа со всеми узлами и связями.
+                </p>
+                
+                <div class="api-params">
+                    <div class="api-params-title">
+                        <i class="fas fa-sliders-h"></i>
+                        Параметры запроса
+                    </div>
+                    <table class="api-params-table">
+                        <thead>
+                            <tr>
+                                <th>Параметр</th>
+                                <th>Тип</th>
+                                <th>Обязательный</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code class="api-param-name">depth</code></td>
+                                <td><span class="api-param-type">integer</span></td>
+                                <td><span class="api-param-required">Нет</span></td>
+                                <td>Глубина обхода (по умолчанию: 3)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="api-param-name">limit</code></td>
+                                <td><span class="api-param-type">integer</span></td>
+                                <td><span class="api-param-required">Нет</span></td>
+                                <td>Лимит узлов (по умолчанию: 1000)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="api-param-name">filters</code></td>
+                                <td><span class="api-param-type">object</span></td>
+                                <td><span class="api-param-required">Нет</span></td>
+                                <td>Фильтры по атрибутам узлов</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Поиск путей -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method post">POST</span>
+                        <span class="api-path ml-4">/api/v1/graph/paths</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Найти все пути между двумя узлами в графе.
+                </p>
+                
+                <div class="api-code-block">
+                    <div class="api-code-header">
+                        <span class="api-code-language">Пример запроса</span>
+                        <button class="api-code-copy">Копировать</button>
+                    </div>
+                    <pre class="api-code-content"><code>{
+  "source_node_id": "account_123",
+  "target_node_id": "account_456",
+  "max_path_length": 5,
+  "min_amount": 1000,
+  "time_range": {
+    "start": "2024-01-01",
+    "end": "2024-06-01"
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Соседи узла -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method get">GET</span>
+                        <span class="api-path ml-4">/api/v1/graph/nodes/{node_id}/neighbors</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Получить всех соседей указанного узла.
+                </p>
+            </div>
+        </section>
+
+        <!-- Операции с узлами -->
+        <section id="nodes" class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-circle text-2xl text-yellow-400"></i>
+                </div>
+                <h2 class="api-section-title">Операции с узлами</h2>
+            </div>
+            
+            <!-- Получить узел -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method get">GET</span>
+                        <span class="api-path ml-4">/api/v1/nodes/{node_id}</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Получить полную информацию об узле по его ID.
+                </p>
+            </div>
+            
+            <!-- Поиск узлов -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method post">POST</span>
+                        <span class="api-path ml-4">/api/v1/nodes/search</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Поиск узлов по различным критериям.
+                </p>
+                
+                <div class="api-code-block">
+                    <div class="api-code-header">
+                        <span class="api-code-language">Пример запроса</span>
+                        <button class="api-code-copy">Копировать</button>
+                    </div>
+                    <pre class="api-code-content"><code>{
+  "query": "ООО Ромашка",
+  "node_types": ["company", "individual"],
+  "min_transactions": 5,
+  "risk_score_min": 0.7,
+  "created_after": "2023-01-01",
+  "limit": 50,
+  "offset": 0
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Обновить узел -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method put">PUT</span>
+                        <span class="api-path ml-4">/api/v1/nodes/{node_id}</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Обновить метаданные узла (требуются права администратора).
+                </p>
+            </div>
+        </section>
+
+        <!-- Операции с рёбрами -->
+        <section id="edges" class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-link text-2xl text-purple-400"></i>
+                </div>
+                <h2 class="api-section-title">Операции с рёбрами</h2>
+            </div>
+            
+            <!-- Получить транзакции -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method get">GET</span>
+                        <span class="api-path ml-4">/api/v1/edges/transactions</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Получить список транзакций с фильтрацией.
+                </p>
+                
+                <div class="api-params">
+                    <table class="api-params-table">
+                        <thead>
+                            <tr>
+                                <th>Параметр</th>
+                                <th>Тип</th>
+                                <th>Обязательный</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code class="api-param-name">from_date</code></td>
+                                <td><span class="api-param-type">string</span></td>
+                                <td><span class="api-param-required">Нет</span></td>
+                                <td>Дата начала периода</td>
+                            </tr>
+                            <tr>
+                                <td><code class="api-param-name">to_date</code></td>
+                                <td><span class="api-param-type">string</span></td>
+                                <td><span class="api-param-required">Нет</span></td>
+                                <td>Дата окончания периода</td>
+                            </tr>
+                            <tr>
+                                <td><code class="api-param-name">min_amount</code></td>
+                                <td><span class="api-param-type">number</span></td>
+                                <td><span class="api-param-required">Нет</span></td>
+                                <td>Минимальная сумма</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Создать транзакцию -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method post">POST</span>
+                        <span class="api-path ml-4">/api/v1/edges/transactions</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Создать новую транзакцию (симулированную, для тестирования).
+                </p>
+            </div>
+        </section>
+
+        <!-- Аналитика -->
+        <section id="analysis" class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-chart-line text-2xl text-red-400"></i>
+                </div>
+                <h2 class="api-section-title">Аналитика и отчёты</h2>
+            </div>
+            
+            <!-- Статистика -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method get">GET</span>
+                        <span class="api-path ml-4">/api/v1/analytics/overview</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Получить общую статистику по графу.
+                </p>
+            </div>
+            
+            <!-- Аномалии -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method get">GET</span>
+                        <span class="api-path ml-4">/api/v1/analytics/anomalies</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Получить список обнаруженных аномалий.
+                </p>
+            </div>
+            
+            <!-- Генерация отчёта -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method post">POST</span>
+                        <span class="api-path ml-4">/api/v1/analytics/reports</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Сгенерировать аналитический отчёт.
+                </p>
+                
+                <div class="api-code-block">
+                    <div class="api-code-header">
+                        <span class="api-code-language">Пример запроса</span>
+                        <button class="api-code-copy">Копировать</button>
+                    </div>
+                    <pre class="api-code-content"><code>{
+  "report_type": "aml_compliance",
+  "time_period": "last_quarter",
+  "format": "pdf",
+  "include_graphs": true,
+  "recipient_email": "compliance@bank.ru"
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- GNN Модель -->
+        <section id="gnn" class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-brain text-2xl text-pink-400"></i>
+                </div>
+                <h2 class="api-section-title">GNN Модель</h2>
+            </div>
+            
+            <!-- Предсказание -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method post">POST</span>
+                        <span class="api-path ml-4">/api/v1/gnn/predict</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Получить предсказания GNN модели для указанных узлов или графа.
+                </p>
+                
+                <div class="api-code-block">
+                    <div class="api-code-header">
+                        <span class="api-code-language">Пример запроса</span>
+                        <button class="api-code-copy">Копировать</button>
+                    </div>
+                    <pre class="api-code-content"><code>{
+  "node_ids": ["account_123", "account_456", "account_789"],
+  "include_explanations": true,
+  "confidence_threshold": 0.7
+}</code></pre>
+                </div>
+                
+                <div class="api-code-block mt-4">
+                    <div class="api-code-header">
+                        <span class="api-code-language">Пример ответа</span>
+                        <button class="api-code-copy">Копировать</button>
+                    </div>
+                    <pre class="api-code-content"><code>{
+  "predictions": [
+    {
+      "node_id": "account_123",
+      "risk_score": 0.92,
+      "anomaly_type": "money_laundering",
+      "confidence": 0.88,
+      "explanations": {
+        "important_neighbors": ["account_456", "account_789"],
+        "suspicious_patterns": ["circular_transfers", "rapid_movement"],
+        "attention_weights": {...}
+      }
+    }
+  ],
+  "model_version": "gnn_v2.3",
+  "inference_time_ms": 124
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Переобучение -->
+            <div class="api-endpoint">
+                <div class="api-endpoint-header">
+                    <div>
+                        <span class="api-method post">POST</span>
+                        <span class="api-path ml-4">/api/v1/gnn/retrain</span>
+                    </div>
+                </div>
+                <p class="api-description">
+                    Запустить переобучение модели на новых данных (требуются права администратора).
+                </p>
+            </div>
+        </section>
+
+        <!-- Ограничения скорости -->
+        <section class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-tachometer-alt text-2xl text-blue-400"></i>
+                </div>
+                <h2 class="api-section-title">Ограничения скорости</h2>
+            </div>
+            
+            <div class="api-rate-limits">
+                <div class="api-rate-card">
+                    <div class="api-rate-value">100</div>
+                    <div class="text-gray-300">запросов/час</div>
+                    <div class="text-sm text-gray-400 mt-2">Базовый тариф</div>
+                </div>
+                
+                <div class="api-rate-card">
+                    <div class="api-rate-value">1000</div>
+                    <div class="text-gray-300">запросов/час</div>
+                    <div class="text-sm text-gray-400 mt-2">Про тариф</div>
+                </div>
+                
+                <div class="api-rate-card">
+                    <div class="api-rate-value">10000</div>
+                    <div class="text-gray-300">запросов/час</div>
+                    <div class="text-sm text-gray-400 mt-2">Корпоративный</div>
+                </div>
+                
+                <div class="api-rate-card">
+                    <div class="api-rate-value">∞</div>
+                    <div class="text-gray-300">запросов/час</div>
+                    <div class="text-sm text-gray-400 mt-2">Enterprise</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 p-4 bg-blue-900/20 border border-blue-800/30 rounded-lg">
+                <h4 class="font-semibold text-blue-200 mb-2">
+                    <i class="fas fa-info-circle mr-2"></i>Важная информация
+                </h4>
+                <ul class="list-disc pl-5 space-y-1 text-gray-300">
+                    <li>Все запросы учитываются в лимитах скорости</li>
+                    <li>При превышении лимита возвращается HTTP 429 Too Many Requests</li>
+                    <li>Лимиты сбрасываются каждый час</li>
+                    <li>GNN-запросы имеют отдельный лимит: 50 запросов/час</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Коды ошибок -->
+        <section class="api-section">
+            <div class="api-section-header">
+                <div class="api-icon-container">
+                    <i class="fas fa-exclamation-triangle text-2xl text-yellow-400"></i>
+                </div>
+                <h2 class="api-section-title">Коды ошибок</h2>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-700">
+                    <thead>
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-300 uppercase tracking-wider">Код</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-blue-300 uppercase tracking-wider">Сообщение</th>
+                            <th class="px6 py-3 text-left text-xs font-medium text-blue-300 uppercase tracking-wider">Описание</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-900/30 text-red-300">400</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-300">Bad Request</td>
+                            <td class="px-6 py-4 text-gray-400">Некорректные параметры запроса</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-900/30 text-red-300">401</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-300">Unauthorized</td>
+                            <td class="px-6 py-4 text-gray-400">Требуется аутентификация</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-900/30 text-red-300">403</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-300">Forbidden</td>
+                            <td class="px-6 py-4 text-gray-400">Недостаточно прав</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-900/30 text-red-300">404</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-300">Not Found</td>
+                            <td class="px-6 py-4 text-gray-400">Ресурс не найден</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-900/30 text-red-300">429</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-300">Too Many Requests</td>
+                            <td class="px-6 py-4 text-gray-400">Превышен лимит запросов</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-900/30 text-red-300">500</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-300">Internal Server Error</td>
+                            <td class="px-6 py-4 text-gray-400">Ошибка сервера</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Кнопка возврата -->
+        <div class="api-back-to-top">
+            <a href="#" class="api-back-to-top-btn">
+                <i class="fas fa-arrow-up"></i>
+                <span>Наверх</span>
+            </a>
+            <a href="index.html" class="api-back-to-graph-btn">
+                <i class="fas fa-project-diagram"></i>
+                <span>Вернуться к графу</span>
+            </a>
+        </div>
+    </main>
+
+    <!-- Футер -->
+    <footer class="api-footer">
+        <div class="api-footer-content">
+            <div class="api-footer-section">
+                <div class="api-footer-logo">
+                    <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                    <span class="api-footer-title">MoneyFlow Graph API</span>
+                </div>
+                <p class="api-footer-desc">
+                    Полная документация REST API для интеграции с системой анализа финансовых графов.
+                </p>
+            </div>
+            
+            <div class="api-footer-section">
+                <h4 class="api-footer-heading">Ресурсы</h4>
+                <ul class="api-footer-links">
+                    <li><a href="gnn-model.html">Документация GNN</a></li>
+                    <li><a href="technicalreport.html">Технический отчет</a></li>
+                    <li><a href="#">Postman коллекция</a></li>
+                    <li><a href="#">SDK для Python</a></li>
+                </ul>
+            </div>
+            
+            <div class="api-footer-section">
+                <h4 class="api-footer-heading">Поддержка</h4>
+                <ul class="api-footer-links">
+                    <li><a href="#"><i class="fas fa-envelope mr-2"></i> garikzanabergen@gmail.com</a></li>
+                    <li><a href="#"><i class="fas fa-globe mr-2"></i> abylzhan1310@gmail.com</a></li>
+                    <li><a href="#"><i class="fab fa-github mr-2"></i> https://github.com/Zhanabergen</a></li>
+                </ul>
+            </div>
+            
+            <div class="api-footer-section">
+                <h4 class="api-footer-heading">Обновления</h4>
+                <ul class="api-footer-links">
+                    <li><a href="#">Changelog</a></li>
+                    <li><a href="#">Roadmap</a></li>
+                    <li><a href="#">Статус системы</a></li>
+                    <li><a href="#">Блог разработчиков</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="api-footer-bottom">
+            <p>© 2025 MoneyFlow Graph API. Все права защищены.</p>
+            <p class="api-footer-version">API версия 1.0.0 | Последнее обновление: 2024-12-15</p>
+        </div>
+    </footer>
+
+    <script>
+        // Плавная прокрутка для якорных ссылок
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Кнопка "Наверх"
+        const backToTopBtn = document.querySelector('.api-back-to-top-btn');
+        backToTopBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Показ/скрытие кнопки "Наверх"
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.style.opacity = '1';
+                backToTopBtn.style.transform = 'translateY(0)';
+            } else {
+                backToTopBtn.style.opacity = '0';
+                backToTopBtn.style.transform = 'translateY(10px)';
+            }
+        });
+
+        // Копирование кода
+        document.querySelectorAll('.api-code-copy').forEach(button => {
+            button.addEventListener('click', function() {
+                const codeBlock = this.closest('.api-code-block').querySelector('code');
+                const text = codeBlock.textContent;
+                
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = this.textContent;
+                    this.textContent = 'Скопировано!';
+                    this.style.background = 'rgba(34, 197, 94, 0.2)';
+                    this.style.color = '#4ade80';
+                    
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.style.background = 'rgba(56, 189, 248, 0.2)';
+                        this.style.color = '#7dd3fc';
+                    }, 2000);
+                });
+            });
+        });
+
+        // Анимация при скролле
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fadeInUp');
+                }
+            });
+        }, observerOptions);
+
+        // Наблюдаем за всеми карточками и секциями
+        document.querySelectorAll('.api-endpoint, .api-auth-card, .api-rate-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Подсветка текущего раздела в навигации
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.api-section');
+            const navLinks = document.querySelectorAll('.api-nav-card');
+            
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('border-blue-400', 'bg-blue-900/20');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('border-blue-400', 'bg-blue-900/20');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyFlow Graph | Исходный код(AIS TWICE)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="sourcecode-page">
+    <!-- Навигация -->
+    <nav class="sourcecode-nav">
+        <div class="nav-container">
+            <div class="nav-content">
+                <div class="nav-section">
+                    <a href="index.html" class="nav-back">
+                        <i class="fas fa-arrow-left text-blue-400 text-lg"></i>
+                        <span class="nav-back-text">Назад к графу</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-logo">
+                        <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                        <h1 class="nav-title">MoneyFlow Graph</h1>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <span class="nav-badge">
+                        <i class="fab fa-github mr-2"></i> Исходный код
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="sourcecode-main">
+        <!-- Заголовок -->
+        <div class="sourcecode-header">
+            <div class="sourcecode-header-content">
+                <h1 class="sourcecode-title">
+                    Исходный <span class="sourcecode-gradient-text">Код</span>
+                </h1>
+                <p class="sourcecode-subtitle">
+                    Открытая реализация системы анализа финансовых графов с использованием Graph Neural Networks
+                </p>
+                <div class="sourcecode-meta">
+                    <div class="sourcecode-meta-item">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub Repository</span>
+                    </div>
+                    <div class="sourcecode-meta-item">
+                        <i class="fas fa-code-branch"></i>
+                        <span>Ветка: main</span>
+                    </div>
+                    <div class="sourcecode-meta-item">
+                        <i class="fas fa-tag"></i>
+                        <span>Версия: 2.1.0</span>
+                    </div>
+                    <div class="sourcecode-meta-item">
+                        <i class="fas fa-balance-scale"></i>
+                        <span>Лицензия: MIT</span>
+                    </div>
+                </div>
+            </div>
+            <div class="sourcecode-header-icon">
+                <i class="fas fa-code"></i>
+            </div>
+        </div>
+
+        <!-- Быстрая навигация -->
+        <div class="sourcecode-quick-nav">
+            <a href="#repository" class="sourcecode-nav-card">
+                <i class="fab fa-github text-gray-800"></i>
+                <span>Репозиторий</span>
+            </a>
+            <a href="#structure" class="sourcecode-nav-card">
+                <i class="fas fa-folder text-blue-500"></i>
+                <span>Структура</span>
+            </a>
+            <a href="#backend" class="sourcecode-nav-card">
+                <i class="fas fa-server text-green-500"></i>
+                <span>Backend</span>
+            </a>
+            <a href="#frontend" class="sourcecode-nav-card">
+                <i class="fas fa-desktop text-yellow-500"></i>
+                <span>Frontend</span>
+            </a>
+            <a href="#gnn" class="sourcecode-nav-card">
+                <i class="fas fa-brain text-purple-500"></i>
+                <span>GNN Модель</span>
+            </a>
+            <a href="#deployment" class="sourcecode-nav-card">
+                <i class="fas fa-rocket text-red-500"></i>
+                <span>Deployment</span>
+            </a>
+        </div>
+
+        <!-- Основной контент -->
+        <div class="sourcecode-content">
+            <!-- Репозиторий -->
+            <section id="repository" class="sourcecode-section">
+                <div class="sourcecode-section-header">
+                    <div class="sourcecode-section-number">
+                        <i class="fab fa-github"></i>
+                    </div>
+                    <div>
+                        <h2 class="sourcecode-section-title">Репозиторий GitHub</h2>
+                        <p class="sourcecode-section-subtitle">Доступ к исходному коду и документации</p>
+                    </div>
+                </div>
+                
+                <div class="sourcecode-repo-card">
+                    <div class="sourcecode-repo-header">
+                        <div class="sourcecode-repo-title">
+                            <i class="fab fa-github text-2xl"></i>
+                            <div>
+                                <h3>moneyflow-graph / moneyflow-system</h3>
+                                <p class="sourcecode-repo-desc">Financial Graph Analysis System with GNN</p>
+                            </div>
+                        </div>
+                        <div class="sourcecode-repo-stats">
+                            <div class="sourcecode-repo-stat">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span>248 stars</span>
+                            </div>
+                            <div class="sourcecode-repo-stat">
+                                <i class="fas fa-code-branch text-blue-400"></i>
+                                <span>56 forks</span>
+                            </div>
+                            <div class="sourcecode-repo-stat">
+                                <i class="fas fa-eye text-green-400"></i>
+                                <span>1.2k watching</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sourcecode-repo-body">
+                        <div class="sourcecode-repo-actions">
+                            <a href="#" class="sourcecode-repo-btn sourcecode-repo-btn-primary">
+                                <i class="fab fa-github mr-2"></i>
+                                Перейти на GitHub
+                            </a>
+                            <a href="#" class="sourcecode-repo-btn">
+                                <i class="fas fa-download mr-2"></i>
+                                Скачать ZIP
+                            </a>
+                            <a href="#" class="sourcecode-repo-btn">
+                                <i class="fas fa-copy mr-2"></i>
+                                Клонировать
+                            </a>
+                        </div>
+                        
+                        <div class="sourcecode-clone-box">
+                            <div class="sourcecode-clone-header">
+                                <span>Клонировать репозиторий</span>
+                            </div>
+                            <div class="sourcecode-clone-code">
+                                <code>git clone https://github.com/moneyflow-graph/moneyflow-system.git</code>
+                                <button class="sourcecode-copy-btn" onclick="copyToClipboard(this)">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="sourcecode-readme">
+                            <h4 class="sourcecode-readme-title">README.md</h4>
+                            <div class="sourcecode-readme-content">
+                                <p><strong>MoneyFlow Graph</strong> - система для анализа финансовых транзакций с использованием Graph Neural Networks.</p>
+                                <p>Основные возможности:</p>
+                                <ul>
+                                    <li>Визуализация графов денежных потоков</li>
+                                    <li>Обнаружение аномалий с помощью GNN</li>
+                                    <li>Анализ рисков в реальном времени</li>
+                                    <li>Модульная архитектура для расширения</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Структура проекта -->
+            <section id="structure" class="sourcecode-section">
+                <div class="sourcecode-section-header">
+                    <div class="sourcecode-section-number">
+                        <i class="fas fa-folder"></i>
+                    </div>
+                    <div>
+                        <h2 class="sourcecode-section-title">Структура проекта</h2>
+                        <p class="sourcecode-section-subtitle">Архитектура и организация файлов</p>
+                    </div>
+                </div>
+                
+                <div class="sourcecode-structure">
+                    <div class="sourcecode-tree">
+                        <div class="sourcecode-tree-item sourcecode-tree-folder">
+                            <i class="fas fa-folder-open text-yellow-500"></i>
+                            <span>moneyflow-system/</span>
+                        </div>
+                        
+                        <div class="sourcecode-tree-nested">
+                            <div class="sourcecode-tree-item sourcecode-tree-folder">
+                                <i class="fas fa-folder text-blue-500"></i>
+                                <span>backend/</span>
+                            </div>
+                            
+                            <div class="sourcecode-tree-nested">
+                                <div class="sourcecode-tree-item sourcecode-tree-file">
+                                    <i class="fas fa-file text-gray-400"></i>
+                                    <span>main.py</span>
+                                    <span class="sourcecode-file-size">4.2 KB</span>
+                                </div>
+                                <div class="sourcecode-tree-item sourcecode-tree-file">
+                                    <i class="fas fa-file text-gray-400"></i>
+                                    <span>models.py</span>
+                                    <span class="sourcecode-file-size">8.7 KB</span>
+                                </div>
+                                <div class="sourcecode-tree-item sourcecode-tree-file">
+                                    <i class="fas fa-file text-gray-400"></i>
+                                    <span>api.py</span>
+                                    <span class="sourcecode-file-size">6.1 KB</span>
+                                </div>
+                                <div class="sourcecode-tree-item sourcecode-tree-folder">
+                                    <i class="fas fa-folder text-green-500"></i>
+                                    <span>gnn/</span>
+                                </div>
+                            </div>
+                            
+                            <div class="sourcecode-tree-item sourcecode-tree-folder">
+                                <i class="fas fa-folder text-purple-500"></i>
+                                <span>frontend/</span>
+                            </div>
+                            
+                            <div class="sourcecode-tree-nested">
+                                <div class="sourcecode-tree-item sourcecode-tree-file">
+                                    <i class="fab fa-html5 text-orange-500"></i>
+                                    <span>index.html</span>
+                                    <span class="sourcecode-file-size">15.3 KB</span>
+                                </div>
+                                <div class="sourcecode-tree-item sourcecode-tree-file">
+                                    <i class="fab fa-css3-alt text-blue-500"></i>
+                                    <span>styles.css</span>
+                                    <span class="sourcecode-file-size">7.8 KB</span>
+                                </div>
+                                <div class="sourcecode-tree-item sourcecode-tree-file">
+                                    <i class="fab fa-js text-yellow-500"></i>
+                                    <span>app.js</span>
+                                    <span class="sourcecode-file-size">12.4 KB</span>
+                                </div>
+                            </div>
+                            
+                            <div class="sourcecode-tree-item sourcecode-tree-folder">
+                                <i class="fas fa-folder text-red-500"></i>
+                                <span>docs/</span>
+                            </div>
+                            
+                            <div class="sourcecode-tree-item sourcecode-tree-file">
+                                <i class="fas fa-file-alt text-green-500"></i>
+                                <span>README.md</span>
+                                <span class="sourcecode-file-size">2.1 KB</span>
+                            </div>
+                            <div class="sourcecode-tree-item sourcecode-tree-file">
+                                <i class="fas fa-file-contract text-blue-500"></i>
+                                <span>LICENSE</span>
+                                <span class="sourcecode-file-size">1.5 KB</span>
+                            </div>
+                            <div class="sourcecode-tree-item sourcecode-tree-file">
+                                <i class="fas fa-file-code text-purple-500"></i>
+                                <span>requirements.txt</span>
+                                    <span class="sourcecode-file-size">0.8 KB</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sourcecode-structure-info">
+                        <h3 class="sourcecode-structure-title">Описание структуры</h3>
+                        <div class="sourcecode-structure-desc">
+                            <p>Проект организован по принципу разделения ответственности:</p>
+                            <ul>
+                                <li><strong>backend/</strong> - Python серверная часть с FastAPI</li>
+                                <li><strong>frontend/</strong> - Веб-интерфейс на HTML/CSS/JavaScript</li>
+                                <li><strong>docs/</strong> - Документация и технические описания</li>
+                                <li><strong>gnn/</strong> - Реализация нейронной сети для анализа графов</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="sourcecode-tech-stack">
+                            <h4 class="sourcecode-tech-title">Технологический стек</h4>
+                            <div class="sourcecode-tech-grid">
+                                <div class="sourcecode-tech-item">
+                                    <i class="fab fa-python text-blue-400"></i>
+                                    <span>Python 3.9+</span>
+                                </div>
+                                <div class="sourcecode-tech-item">
+                                    <i class="fas fa-bolt text-yellow-400"></i>
+                                    <span>FastAPI</span>
+                                </div>
+                                <div class="sourcecode-tech-item">
+                                    <i class="fas fa-network-wired text-purple-400"></i>
+                                    <span>PyTorch Geometric</span>
+                                </div>
+                                <div class="sourcecode-tech-item">
+                                    <i class="fab fa-js text-yellow-500"></i>
+                                    <span>D3.js</span>
+                                </div>
+                                <div class="sourcecode-tech-item">
+                                    <i class="fab fa-html5 text-orange-500"></i>
+                                    <span>Tailwind CSS</span>
+                                </div>
+                                <div class="sourcecode-tech-item">
+                                    <i class="fas fa-database text-green-400"></i>
+                                    <span>SQLite / PostgreSQL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Backend -->
+            <section id="backend" class="sourcecode-section">
+                <div class="sourcecode-section-header">
+                    <div class="sourcecode-section-number">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div>
+                        <h2 class="sourcecode-section-title">Backend (Python/FastAPI)</h2>
+                        <p class="sourcecode-section-subtitle">Серверная логика и API эндпоинты</p>
+                    </div>
+                </div>
+                
+                <div class="sourcecode-backend">
+                    <div class="sourcecode-api-docs">
+                        <h3 class="sourcecode-api-title">API Endpoints</h3>
+                        <div class="sourcecode-api-list">
+                            <div class="sourcecode-api-item">
+                                <div class="sourcecode-api-method sourcecode-api-get">GET</div>
+                                <div class="sourcecode-api-path">/api/graph</div>
+                                <div class="sourcecode-api-desc">Получение графа</div>
+                            </div>
+                            <div class="sourcecode-api-item">
+                                <div class="sourcecode-api-method sourcecode-api-post">POST</div>
+                                <div class="sourcecode-api-path">/api/graph/analyze</div>
+                                <div class="sourcecode-api-desc">Анализ графа</div>
+                            </div>
+                            <div class="sourcecode-api-item">
+                                <div class="sourcecode-api-method sourcecode-api-post">POST</div>
+                                <div class="sourcecode-api-path">/api/graph/add-transaction</div>
+                                <div class="sourcecode-api-desc">Добавить транзакцию</div>
+                            </div>
+                            <div class="sourcecode-api-item">
+                                <div class="sourcecode-api-method sourcecode-api-get">GET</div>
+                                <div class="sourcecode-api-path">/api/graph/anomalies</div>
+                                <div class="sourcecode-api-desc">Поиск аномалий</div>
+                            </div>
+                            <div class="sourcecode-api-item">
+                                <div class="sourcecode-api-method sourcecode-api-get">GET</div>
+                                <div class="sourcecode-api-path">/api/graph/statistics</div>
+                                <div class="sourcecode-api-desc">Статистика</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sourcecode-code-example">
+                        <h3 class="sourcecode-code-title">Пример: main.py (FastAPI сервер)</h3>
+                        <div class="sourcecode-code-container">
+                            <div class="sourcecode-code-header">
+                                <span class="sourcecode-code-language">Python</span>
+                                <button class="sourcecode-code-copy" onclick="copyCode(this)">
+                                    <i class="fas fa-copy"></i>
+                                    Копировать
+                                </button>
+                            </div>
+                            <pre><code class="python">from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import List, Optional
+import uvicorn
+
+from models import GraphAnalyzer, Transaction
+
+app = FastAPI(
+    title="MoneyFlow Graph API",
+    description="API для анализа финансовых графов с использованием GNN",
+    version="2.1.0"
+)
+
+# Настройка CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Инициализация анализатора
+analyzer = GraphAnalyzer()
+
+class TransactionRequest(BaseModel):
+    source: str
+    target: str
+    amount: float
+    timestamp: Optional[str] = None
+
+@app.get("/")
+async def root():
+    return {
+        "message": "MoneyFlow Graph API",
+        "version": "2.1.0",
+        "status": "active"
+    }
+
+@app.get("/api/graph")
+async def get_graph():
+    """Получить текущий граф"""
+    graph_data = analyzer.get_graph()
+    return {
+        "nodes": graph_data.nodes,
+        "edges": graph_data.edges,
+        "statistics": graph_data.statistics
+    }
+
+@app.post("/api/graph/analyze")
+async def analyze_graph():
+    """Запустить анализ графа на аномалии"""
+    try:
+        anomalies = analyzer.detect_anomalies()
+        return {
+            "status": "success",
+            "anomalies_found": len(anomalies),
+            "anomalies": anomalies
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/graph/add-transaction")
+async def add_transaction(transaction: TransactionRequest):
+    """Добавить новую транзакцию в граф"""
+    try:
+        result = analyzer.add_transaction(
+            source=transaction.source,
+            target=transaction.target,
+            amount=transaction.amount,
+            timestamp=transaction.timestamp
+        )
+        return {"status": "success", "transaction_id": result.id}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+if __name__ == "__main__":
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+        log_level="info"
+    )</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Frontend -->
+            <section id="frontend" class="sourcecode-section">
+                <div class="sourcecode-section-header">
+                    <div class="sourcecode-section-number">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div>
+                        <h2 class="sourcecode-section-title">Frontend (JavaScript/D3.js)</h2>
+                        <p class="sourcecode-section-subtitle">Веб-интерфейс и визуализация графов</p>
+                    </div>
+                </div>
+                
+                <div class="sourcecode-frontend">
+                    <div class="sourcecode-features">
+                        <h3 class="sourcecode-features-title">Ключевые компоненты</h3>
+                        <div class="sourcecode-features-grid">
+                            <div class="sourcecode-feature-card">
+                                <div class="sourcecode-feature-icon">
+                                    <i class="fas fa-network-wired text-blue-400"></i>
+                                </div>
+                                <h4 class="sourcecode-feature-title">Визуализация графа</h4>
+                                <p class="sourcecode-feature-desc">Интерактивный граф на D3.js с zoom/drag</p>
+                            </div>
+                            <div class="sourcecode-feature-card">
+                                <div class="sourcecode-feature-icon">
+                                    <i class="fas fa-sliders-h text-green-400"></i>
+                                </div>
+                                <h4 class="sourcecode-feature-title">Панель управления</h4>
+                                <p class="sourcecode-feature-desc">Фильтры, поиск и настройки отображения</p>
+                            </div>
+                            <div class="sourcecode-feature-card">
+                                <div class="sourcecode-feature-icon">
+                                    <i class="fas fa-chart-bar text-purple-400"></i>
+                                </div>
+                                <h4 class="sourcecode-feature-title">Аналитика</h4>
+                                <p class="sourcecode-feature-desc">Статистика и метрики в реальном времени</p>
+                            </div>
+                            <div class="sourcecode-feature-card">
+                                <div class="sourcecode-feature-icon">
+                                    <i class="fas fa-bell text-red-400"></i>
+                                </div>
+                                <h4 class="sourcecode-feature-title">Уведомления</h4>
+                                <p class="sourcecode-feature-desc">Система оповещений об аномалиях</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sourcecode-code-example">
+                        <h3 class="sourcecode-code-title">Пример: Инициализация графа (D3.js)</h3>
+                        <div class="sourcecode-code-container">
+                            <div class="sourcecode-code-header">
+                                <span class="sourcecode-code-language">JavaScript</span>
+                                <button class="sourcecode-code-copy" onclick="copyCode(this)">
+                                    <i class="fas fa-copy"></i>
+                                    Копировать
+                                </button>
+                            </div>
+                            <pre><code class="javascript">class GraphVisualizer {
+    constructor(containerId, width = 800, height = 600) {
+        this.container = d3.select(`#${containerId}`);
+        this.width = width;
+        this.height = height;
+        this.graphData = null;
+        
+        this.initSVG();
+        this.initSimulation();
+        this.initZoom();
+    }
+    
+    initSVG() {
+        this.svg = this.container.append('svg')
+            .attr('width', '100%')
+            .attr('height', '100%')
+            .attr('viewBox', `0 0 ${this.width} ${this.height}`);
+        
+        this.g = this.svg.append('g');
+        
+        // Контейнер для связей
+        this.linksContainer = this.g.append('g')
+            .attr('class', 'links-container');
+        
+        // Контейнер для узлов
+        this.nodesContainer = this.g.append('g')
+            .attr('class', 'nodes-container');
+        
+        // Контейнер для меток
+        this.labelsContainer = this.g.append('g')
+            .attr('class', 'labels-container');
+    }
+    
+    initSimulation() {
+        this.simulation = d3.forceSimulation()
+            .force('link', d3.forceLink()
+                .id(d => d.id)
+                .distance(100))
+            .force('charge', d3.forceManyBody()
+                .strength(-300))
+            .force('center', d3.forceCenter(
+                this.width / 2,
+                this.height / 2
+            ))
+            .force('collision', d3.forceCollide()
+                .radius(40));
+    }
+    
+    updateGraph(data) {
+        this.graphData = data;
+        
+        // Обновление связей
+        const links = this.linksContainer.selectAll('line')
+            .data(data.edges, d => `${d.source}-${d.target}`);
+        
+        links.enter()
+            .append('line')
+            .attr('class', d => this.getLinkClass(d))
+            .merge(links)
+            .attr('stroke-width', d => Math.sqrt(d.amount) / 100);
+        
+        links.exit().remove();
+        
+        // Обновление узлов
+        const nodes = this.nodesContainer.selectAll('circle')
+            .data(data.nodes, d => d.id);
+        
+        nodes.enter()
+            .append('circle')
+            .attr('class', d => this.getNodeClass(d))
+            .attr('r', d => this.calculateNodeRadius(d))
+            .call(this.dragBehavior())
+            .on('click', (event, d) => this.handleNodeClick(d));
+        
+        nodes.merge(nodes)
+            .attr('fill', d => this.getNodeColor(d));
+        
+        nodes.exit().remove();
+        
+        // Обновление меток
+        const labels = this.labelsContainer.selectAll('text')
+            .data(data.nodes, d => d.id);
+        
+        labels.enter()
+            .append('text')
+            .text(d => d.label || d.id)
+            .attr('class', 'node-label')
+            .attr('text-anchor', 'middle')
+            .attr('dy', '.35em');
+        
+        labels.merge(labels)
+            .attr('font-size', d => this.calculateFontSize(d));
+        
+        labels.exit().remove();
+        
+        // Запуск симуляции
+        this.simulation.nodes(data.nodes);
+        this.simulation.force('link').links(data.edges);
+        this.simulation.alpha(1).restart();
+        
+        this.simulation.on('tick', () => {
+            this.updatePositions();
+        });
+    }
+    
+    getNodeColor(node) {
+        const colors = {
+            individual: '#60a5fa',
+            bank: '#4f46e5',
+            company: '#7c3aed',
+            crypto: '#ec4899',
+            offshore: '#f59e0b'
+        };
+        return colors[node.type] || '#94a3b8';
+    }
+    
+    calculateNodeRadius(node) {
+        const baseRadius = 8;
+        const transactionFactor = Math.log10(node.transactionCount || 1);
+        return baseRadius + transactionFactor * 3;
+    }
+    
+    updatePositions() {
+        this.linksContainer.selectAll('line')
+            .attr('x1', d => d.source.x)
+            .attr('y1', d => d.source.y)
+            .attr('x2', d => d.target.x)
+            .attr('y2', d => d.target.y);
+        
+        this.nodesContainer.selectAll('circle')
+            .attr('cx', d => d.x)
+            .attr('cy', d => d.y);
+        
+        this.labelsContainer.selectAll('text')
+            .attr('x', d => d.x)
+            .attr('y', d => d.y);
+    }
+    
+    handleNodeClick(node) {
+        console.log('Node clicked:', node);
+        this.showNodeDetails(node);
+        this.highlightConnections(node);
+    }
+    
+    highlightConnections(node) {
+        const connectedEdges = this.graphData.edges.filter(
+            edge => edge.source.id === node.id || edge.target.id === node.id
+        );
+        
+        this.linksContainer.selectAll('line')
+            .attr('opacity', d => 
+                connectedEdges.includes(d) ? 1 : 0.2
+            );
+        
+        const connectedNodeIds = new Set();
+        connectedEdges.forEach(edge => {
+            connectedNodeIds.add(edge.source.id);
+            connectedNodeIds.add(edge.target.id);
+        });
+        
+        this.nodesContainer.selectAll('circle')
+            .attr('opacity', d => 
+                connectedNodeIds.has(d.id) ? 1 : 0.2
+            );
+    }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GNN Модель -->
+            <section id="gnn" class="sourcecode-section">
+                <div class="sourcecode-section-header">
+                    <div class="sourcecode-section-number">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div>
+                        <h2 class="sourcecode-section-title">GNN Модель (PyTorch Geometric)</h2>
+                        <p class="sourcecode-section-subtitle">Архитектура нейронной сети для анализа графов</p>
+                    </div>
+                </div>
+                
+                <div class="sourcecode-gnn">
+                    <div class="sourcecode-model-arch">
+                        <h3 class="sourcecode-model-title">Архитектура модели</h3>
+                        <div class="sourcecode-model-diagram">
+                            <div class="sourcecode-model-layer">
+                                <div class="sourcecode-model-node">Input Features</div>
+                                <div class="sourcecode-model-arrow">→</div>
+                                <div class="sourcecode-model-node">GCN Layer 1</div>
+                                <div class="sourcecode-model-arrow">→</div>
+                                <div class="sourcecode-model-node">ReLU</div>
+                            </div>
+                            <div class="sourcecode-model-layer">
+                                <div class="sourcecode-model-node">GCN Layer 2</div>
+                                <div class="sourcecode-model-arrow">→</div>
+                                <div class="sourcecode-model-node">Attention</div>
+                                <div class="sourcecode-model-arrow">→</div>
+                                <div class="sourcecode-model-node">Dropout</div>
+                            </div>
+                            <div class="sourcecode-model-layer">
+                                <div class="sourcecode-model-node">GCN Layer 3</div>
+                                <div class="sourcecode-model-arrow">→</div>
+                                <div class="sourcecode-model-node">Global Pooling</div>
+                                <div class="sourcecode-model-arrow">→</div>
+                                <div class="sourcecode-model-node">Output Layer</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sourcecode-code-example">
+                        <h3 class="sourcecode-code-title">Пример: Реализация GNN модели</h3>
+                        <div class="sourcecode-code-container">
+                            <div class="sourcecode-code-header">
+                                <span class="sourcecode-code-language">Python</span>
+                                <button class="sourcecode-code-copy" onclick="copyCode(this)">
+                                    <i class="fas fa-copy"></i>
+                                    Копировать
+                                </button>
+                            </div>
+                            <pre><code class="python">import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch_geometric.nn import GCNConv, GATConv, global_mean_pool
+from torch_geometric.data import Data, Batch
+
+class FinancialGNN(nn.Module):
+    """Graph Neural Network для анализа финансовых графов"""
+    
+    def __init__(
+        self,
+        input_dim: int = 64,
+        hidden_dim: int = 128,
+        output_dim: int = 2,
+        num_layers: int = 3,
+        dropout: float = 0.3
+    ):
+        super().__init__()
+        
+        self.input_dim = input_dim
+        self.hidden_dim = hidden_dim
+        self.output_dim = output_dim
+        self.num_layers = num_layers
+        self.dropout = dropout
+        
+        # Энкодер признаков узлов
+        self.node_encoder = nn.Sequential(
+            nn.Linear(input_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU()
+        )
+        
+        # GCN слои
+        self.convs = nn.ModuleList()
+        for i in range(num_layers):
+            in_channels = hidden_dim if i == 0 else hidden_dim * 2
+            self.convs.append(
+                GCNConv(in_channels, hidden_dim * 2)
+            )
+        
+        # Attention слой
+        self.attention = GATConv(
+            hidden_dim * 2,
+            hidden_dim,
+            heads=4,
+            dropout=dropout,
+            concat=True
+        )
+        
+        # Нормализация
+        self.batch_norms = nn.ModuleList([
+            nn.BatchNorm1d(hidden_dim * 2) for _ in range(num_layers)
+        ])
+        
+        # Классификатор
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(),
+            nn.Linear(hidden_dim // 2, output_dim)
+        )
+        
+        # Эдж-классификатор (для предсказания риска транзакций)
+        self.edge_classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+            nn.Sigmoid()
+        )
+    
+    def forward(self, data):
+        """
+        Forward pass через GNN
+        
+        Args:
+            data: объект Data из PyTorch Geometric
+                - x: признаки узлов [num_nodes, input_dim]
+                - edge_index: индексы связей [2, num_edges]
+                - batch: батч-индексы для pooling
+        
+        Returns:
+            node_embeddings: эмбеддинги узлов
+            edge_predictions: предсказания для связей
+            graph_predictions: предсказания для всего графа
+        """
+        x, edge_index, batch = data.x, data.edge_index, data.batch
+        
+        # Кодирование признаков узлов
+        x = self.node_encoder(x)
+        
+        # Пропуск через GCN слои
+        for conv, norm in zip(self.convs, self.batch_norms):
+            x_res = x  # residual connection
+            x = conv(x, edge_index)
+            x = norm(x)
+            x = F.relu(x)
+            x = F.dropout(x, p=self.dropout, training=self.training)
+            
+            # Residual connection
+            if x_res.shape[1] == x.shape[1]:
+                x = x + x_res
+        
+        # Attention слой
+        x = self.attention(x, edge_index)
+        x = F.relu(x)
+        x = F.dropout(x, p=self.dropout, training=self.training)
+        
+        # Эмбеддинги узлов
+        node_embeddings = x
+        
+        # Предсказания для связей
+        edge_predictions = self.predict_edges(node_embeddings, edge_index)
+        
+        # Pooling для предсказаний на уровне графа
+        if batch is not None:
+            graph_embeddings = global_mean_pool(node_embeddings, batch)
+            graph_predictions = self.classifier(graph_embeddings)
+        else:
+            # Если batch нет, используем mean pooling по всем узлам
+            graph_embeddings = torch.mean(node_embeddings, dim=0, keepdim=True)
+            graph_predictions = self.classifier(graph_embeddings)
+        
+        return {
+            'node_embeddings': node_embeddings,
+            'edge_predictions': edge_predictions,
+            'graph_predictions': graph_predictions
+        }
+    
+    def predict_edges(self, node_embeddings, edge_index):
+        """Предсказание риска для связей (транзакций)"""
+        src, dst = edge_index
+        
+        # Эмбеддинги узлов-источников и целей
+        src_emb = node_embeddings[src]
+        dst_emb = node_embeddings[dst]
+        
+        # Конкатенация эмбеддингов для каждой связи
+        edge_features = torch.cat([src_emb, dst_emb], dim=1)
+        
+        # Предсказание риска
+        edge_risk = self.edge_classifier(edge_features)
+        
+        return edge_risk.squeeze()
+    
+    def detect_anomalies(self, data, threshold=0.7):
+        """Обнаружение аномалий в графе"""
+        with torch.no_grad():
+            outputs = self.forward(data)
+            edge_predictions = outputs['edge_predictions']
+            
+            # Находим аномальные связи
+            anomalous_edges = (edge_predictions > threshold).nonzero().squeeze()
+            
+            # Собираем информацию об аномалиях
+            anomalies = []
+            for edge_idx in anomalous_edges:
+                src_idx = data.edge_index[0, edge_idx].item()
+                dst_idx = data.edge_index[1, edge_idx].item()
+                
+                anomaly_info = {
+                    'edge_index': edge_idx.item(),
+                    'source_node': src_idx,
+                    'target_node': dst_idx,
+                    'risk_score': edge_predictions[edge_idx].item(),
+                    'type': 'high_risk_transaction'
+                }
+                anomalies.append(anomaly_info)
+            
+            return anomalies</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Deployment -->
+            <section id="deployment" class="sourcecode-section">
+                <div class="sourcecode-section-header">
+                    <div class="sourcecode-section-number">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div>
+                        <h2 class="sourcecode-section-title">Deployment и установка</h2>
+                        <p class="sourcecode-section-subtitle">Инструкции по запуску системы</p>
+                    </div>
+                </div>
+                
+                <div class="sourcecode-deployment">
+                    <div class="sourcecode-installation">
+                        <h3 class="sourcecode-installation-title">Быстрый старт</h3>
+                        <div class="sourcecode-installation-steps">
+                            <div class="sourcecode-step">
+                                <div class="sourcecode-step-number">1</div>
+                                <div class="sourcecode-step-content">
+                                    <h4 class="sourcecode-step-title">Клонирование репозитория</h4>
+                                    <pre class="sourcecode-step-code"><code>git clone https://github.com/moneyflow-graph/moneyflow-system.git
+cd moneyflow-system</code></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="sourcecode-step">
+                                <div class="sourcecode-step-number">2</div>
+                                <div class="sourcecode-step-content">
+                                    <h4 class="sourcecode-step-title">Установка зависимостей</h4>
+                                    <pre class="sourcecode-step-code"><code># Backend зависимости
+pip install -r requirements.txt
+
+# GNN зависимости
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+pip install torch-geometric
+
+# Frontend зависимости (опционально для разработки)
+npm install</code></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="sourcecode-step">
+                                <div class="sourcecode-step-number">3</div>
+                                <div class="sourcecode-step-content">
+                                    <h4 class="sourcecode-step-title">Запуск backend сервера</h4>
+                                    <pre class="sourcecode-step-code"><code># Запуск FastAPI сервера
+cd backend
+python main.py
+
+# Сервер будет доступен по адресу:
+# http://localhost:8000
+# Документация API: http://localhost:8000/docs</code></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="sourcecode-step">
+                                <div class="sourcecode-step-number">4</div>
+                                <div class="sourcecode-step-content">
+                                    <h4 class="sourcecode-step-title">Запуск frontend</h4>
+                                    <pre class="sourcecode-step-code"><code># Просто откройте index.html в браузере
+# или используйте локальный сервер:
+python -m http.server 8080
+
+# Frontend будет доступен по адресу:
+# http://localhost:8080</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sourcecode-docker">
+                        <h3 class="sourcecode-docker-title">Docker Deployment</h3>
+                        <div class="sourcecode-docker-container">
+                            <div class="sourcecode-docker-file">
+                                <h4 class="sourcecode-docker-file-title">Dockerfile</h4>
+                                <div class="sourcecode-code-container">
+                                    <pre><code class="dockerfile"># Используем официальный Python образ
+FROM python:3.9-slim
+
+# Устанавливаем системные зависимости
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Создаем рабочую директорию
+WORKDIR /app
+
+# Копируем зависимости
+COPY requirements.txt .
+
+# Устанавливаем Python зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем исходный код
+COPY backend/ ./backend/
+COPY frontend/ ./frontend/
+COPY models/ ./models/
+
+# Создаем директорию для данных
+RUN mkdir -p /app/data
+
+# Открываем порт
+EXPOSE 8000
+
+# Команда запуска
+CMD ["python", "backend/main.py"]</code></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="sourcecode-docker-commands">
+                                <h4 class="sourcecode-docker-commands-title">Команды Docker</h4>
+                                <div class="sourcecode-docker-command-list">
+                                    <div class="sourcecode-docker-command">
+                                        <span class="sourcecode-docker-command-title">Сборка образа:</span>
+                                        <code>docker build -t moneyflow-graph .</code>
+                                    </div>
+                                    <div class="sourcecode-docker-command">
+                                        <span class="sourcecode-docker-command-title">Запуск контейнера:</span>
+                                        <code>docker run -p 8000:8000 -v ./data:/app/data moneyflow-graph</code>
+                                    </div>
+                                    <div class="sourcecode-docker-command">
+                                        <span class="sourcecode-docker-command-title">Docker Compose:</span>
+                                        <code>docker-compose up -d</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Контрибьюция -->
+            <section class="sourcecode-section">
+                <div class="sourcecode-section-header">
+                    <div class="sourcecode-section-number">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <div>
+                        <h2 class="sourcecode-section-title">Участие в разработке</h2>
+                        <p class="sourcecode-section-subtitle">Как внести вклад в проект</p>
+                    </div>
+                </div>
+                
+                <div class="sourcecode-contribution">
+                    <div class="sourcecode-contribution-card">
+                        <h3 class="sourcecode-contribution-title">Руководство для контрибьюторов</h3>
+                        <div class="sourcecode-contribution-steps">
+                            <div class="sourcecode-contribution-step">
+                                <i class="fas fa-code-branch text-blue-400"></i>
+                                <div>
+                                    <h4>Fork репозитория</h4>
+                                    <p>Создайте fork оригинального репозитория на GitHub</p>
+                                </div>
+                            </div>
+                            <div class="sourcecode-contribution-step">
+                                <i class="fas fa-code text-green-400"></i>
+                                <div>
+                                    <h4>Создайте ветку</h4>
+                                    <p>Создайте новую ветку для ваших изменений</p>
+                                </div>
+                            </div>
+                            <div class="sourcecode-contribution-step">
+                                <i class="fas fa-wrench text-yellow-400"></i>
+                                <div>
+                                    <h4>Внесите изменения</h4>
+                                    <p>Реализуйте новую функциональность или исправьте ошибки</p>
+                                </div>
+                            </div>
+                            <div class="sourcecode-contribution-step">
+                                <i class="fas fa-check-circle text-purple-400"></i>
+                                <div>
+                                    <h4>Протестируйте</h4>
+                                    <p>Убедитесь, что все тесты проходят успешно</p>
+                                </div>
+                            </div>
+                            <div class="sourcecode-contribution-step">
+                                <i class="fas fa-pull-request text-red-400"></i>
+                                <div>
+                                    <h4>Создайте Pull Request</h4>
+                                    <p>Опишите ваши изменения и создайте PR в оригинальный репозиторий</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="sourcecode-issues">
+                            <h4 class="sourcecode-issues-title">Области для улучшения</h4>
+                            <div class="sourcecode-issues-grid">
+                                <div class="sourcecode-issue-card">
+                                    <span class="sourcecode-issue-badge sourcecode-issue-easy">Легко</span>
+                                    <p>Документация и комментарии в коде</p>
+                                </div>
+                                <div class="sourcecode-issue-card">
+                                    <span class="sourcecode-issue-badge sourcecode-issue-medium">Средне</span>
+                                    <p>Дополнительные фильтры и визуализации</p>
+                                </div>
+                                <div class="sourcecode-issue-card">
+                                    <span class="sourcecode-issue-badge sourcecode-issue-hard">Сложно</span>
+                                    <p>Новые алгоритмы обнаружения аномалий</p>
+                                </div>
+                                <div class="sourcecode-issue-card">
+                                    <span class="sourcecode-issue-badge sourcecode-issue-bug">Bug</span>
+                                    <p>Исправление ошибок и оптимизация</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Заключение -->
+            <section class="sourcecode-section">
+                <div class="sourcecode-conclusion">
+                    <div class="sourcecode-conclusion-icon">
+                        <i class="fas fa-code text-4xl text-blue-400"></i>
+                    </div>
+                    <div class="sourcecode-conclusion-content">
+                        <h3 class="sourcecode-conclusion-title">Начните использовать исходный код!</h3>
+                        <p class="sourcecode-conclusion-desc">
+                            Система MoneyFlow Graph - это полностью открытый проект с лицензией MIT. 
+                            Вы можете свободно использовать, модифицировать и распространять код в соответствии 
+                            с условиями лицензии.
+                        </p>
+                        <div class="sourcecode-conclusion-actions">
+                            <a href="#" class="sourcecode-conclusion-btn sourcecode-conclusion-btn-primary">
+                                <i class="fab fa-github mr-2"></i>
+                                Перейти на GitHub
+                            </a>
+                            <a href="license.html" class="sourcecode-conclusion-btn">
+                                <i class="fas fa-file-contract mr-2"></i>
+                                Лицензионное соглашение
+                            </a>
+                            <a href="index.html" class="sourcecode-conclusion-btn">
+                                <i class="fas fa-project-diagram mr-2"></i>
+                                Демо приложение
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Футер -->
+    <footer class="sourcecode-footer">
+        <div class="sourcecode-footer-content">
+            <div class="sourcecode-footer-section">
+                <div class="sourcecode-footer-logo">
+                    <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                    <div>
+                        <span class="sourcecode-footer-title">MoneyFlow Graph</span>
+                        <p class="sourcecode-footer-subtitle">Open Source Financial Graph Analysis</p>
+                    </div>
+                </div>
+                <div class="sourcecode-footer-social">
+                    <a href="https://github.com/Zhanabergen" class="sourcecode-footer-social-link">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" class="sourcecode-footer-social-link">
+                        <i class="fab fa-discord"></i>
+                    </a>
+                    <a href="https://web.telegram.org/a/" class="sourcecode-footer-social-link">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                    <a href="https://mail.google.com/mail/u/0/#inbox" class="sourcecode-footer-social-link">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sourcecode-footer-section">
+                <h4 class="sourcecode-footer-heading">Исходный код</h4>
+                <ul class="sourcecode-footer-links">
+                    <li><a href="#repository">Репозиторий</a></li>
+                    <li><a href="#structure">Структура</a></li>
+                    <li><a href="#backend">Backend</a></li>
+                    <li><a href="#frontend">Frontend</a></li>
+                </ul>
+            </div>
+            
+            <div class="sourcecode-footer-section">
+                <h4 class="sourcecode-footer-heading">Документация</h4>
+                <ul class="sourcecode-footer-links">
+                    <li><a href="moreaboutweb.html">GNN Модель</a></li>
+                    <li><a href="license.html">Лицензия</a></li>
+                    <li><a href="#">API Reference</a></li>
+                    <li><a href="#">Установка</a></li>
+                </ul>
+            </div>
+            
+            <div class="sourcecode-footer-section">
+                <h4 class="sourcecode-footer-heading">Версия</h4>
+                <div class="sourcecode-footer-version">
+                    <div class="sourcecode-version-badge">v2.1.0</div>
+                    <p class="sourcecode-version-date">Последний коммит: 3 December 2025</p>
+                    <p class="sourcecode-version-hash">Commit: a1b2c3d4</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sourcecode-footer-bottom">
+            <p class="sourcecode-footer-copyright">
+                © 2024 MoneyFlow Graph Team. Этот проект распространяется под лицензией MIT.
+                Иконки от Font Awesome, подсветка синтаксиса от highlight.js.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация подсветки синтаксиса
+        hljs.highlightAll();
+        
+        // Плавная прокрутка
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Копирование кода
+        function copyToClipboard(button) {
+            const codeElement = button.previousElementSibling;
+            const code = codeElement.textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i>';
+                button.classList.add('sourcecode-copy-btn-success');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('sourcecode-copy-btn-success');
+                }, 2000);
+            });
+        }
+
+        function copyCode(button) {
+            const codeContainer = button.closest('.sourcecode-code-container');
+            const codeElement = codeContainer.querySelector('code');
+            const code = codeElement.textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.innerHTML = '<i class="fas fa-check"></i> Скопировано!';
+                button.classList.add('sourcecode-code-copy-success');
+                
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-copy"></i> Копировать';
+                    button.classList.remove('sourcecode-code-copy-success');
+                }, 2000);
+            });
+        }
+
+        // Подсветка активного раздела
+        const sections = document.querySelectorAll('.sourcecode-section');
+        const navLinks = document.querySelectorAll('.sourcecode-nav-card');
+        
+        window.addEventListener('scroll', function() {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('sourcecode-nav-card-active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('sourcecode-nav-card-active');
+                }
+            });
+        });
+
+        // Анимация появления
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fadeIn');
+                }
+            });
+        }, observerOptions);
+
+        // Наблюдаем за всеми элементами
+        document.querySelectorAll('.sourcecode-section, .sourcecode-card, .sourcecode-step').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Имитация GitHub статистики
+        document.querySelectorAll('.sourcecode-repo-stat').forEach(stat => {
+            const span = stat.querySelector('span');
+            const text = span.textContent;
+            const number = parseInt(text);
+            
+            if (!isNaN(number)) {
+                let current = 0;
+                const increment = Math.ceil(number / 100);
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= number) {
+                        current = number;
+                        clearInterval(timer);
+                    }
+                    span.textContent = current.toLocaleString() + text.replace(/[0-9,]/g, '');
+                }, 20);
+            }
+        });
+    </script>
+</body>
+</html>

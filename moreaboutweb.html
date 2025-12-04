@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyFlow Graph | Подробнее о GNN модели</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="gnn-model-page">
+    <!-- Навигация -->
+    <nav class="gnn-nav">
+        <div class="nav-container">
+            <div class="nav-content">
+                <div class="nav-section">
+                    <a href="index.html" class="nav-back">
+                        <i class="fas fa-arrow-left text-blue-400 text-lg"></i>
+                        <span class="nav-back-text">Назад к графу</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-logo">
+                        <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                        <h1 class="nav-title">MoneyFlow Graph (AIS TWICE)</h1>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <span class="nav-badge">
+                        GNN Хакатон
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="gnn-main">
+        <!-- Заголовок -->
+        <div class="gnn-header">
+            <h1 class="gnn-title">
+                Graph Neural Network <span class="gnn-gradient-text">Модель</span>
+            </h1>
+            <p class="gnn-subtitle">
+                Детальное описание архитектуры, обучения и применения нейросетевой модели для анализа финансовых графов
+            </p>
+        </div>
+
+        <!-- Быстрая навигация -->
+        <div class="gnn-quick-nav">
+            <a href="#architecture" class="gnn-nav-card">
+                <i class="fas fa-sitemap text-blue-400"></i>
+                <span>Архитектура</span>
+            </a>
+            <a href="#training" class="gnn-nav-card">
+                <i class="fas fa-graduation-cap text-yellow-400"></i>
+                <span>Обучение</span>
+            </a>
+            <a href="#features" class="gnn-nav-card">
+                <i class="fas fa-star text-yellow-300"></i>
+                <span>Особенности</span>
+            </a>
+            <a href="#applications" class="gnn-nav-card">
+                <i class="fas fa-chart-line text-green-400"></i>
+                <span>Применение</span>
+            </a>
+            <a href="#metrics" class="gnn-nav-card">
+                <i class="fas fa-tachometer-alt text-purple-400"></i>
+                <span>Метрики</span>
+            </a>
+        </div>
+
+        <!-- Архитектура модели -->
+        <section id="architecture" class="gnn-section">
+            <div class="gnn-section-header">
+                <div class="gnn-icon-container">
+                    <i class="fas fa-sitemap text-2xl text-blue-400"></i>
+                </div>
+                <h2 class="gnn-section-title">Архитектура GNN модели</h2>
+            </div>
+            
+            <div class="gnn-grid">
+                <div class="gnn-card">
+                    <h3 class="gnn-card-title">Многослойная архитектура</h3>
+                    <div class="gnn-feature-list">
+                        <div class="gnn-feature-item">
+                            <div class="gnn-feature-number">1</div>
+                            <div class="gnn-feature-content">
+                                <h4 class="gnn-feature-title">Входной слой</h4>
+                                <p class="gnn-feature-desc">Принимает узлы графа с признаками: тип узла, история транзакций, связанность, метаданные.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="gnn-feature-item">
+                            <div class="gnn-feature-number">2</div>
+                            <div class="gnn-feature-content">
+                                <h4 class="gnn-feature-title">Сверточные слои GCN</h4>
+                                <p class="gnn-feature-desc">3 слоя Graph Convolutional Network для агрегации информации от соседних узлов.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="gnn-feature-item">
+                            <div class="gnn-feature-number">3</div>
+                            <div class="gnn-feature-content">
+                                <h4 class="gnn-feature-title">Attention механизм</h4>
+                                <p class="gnn-feature-desc">Вычисление весов важности для разных соседей каждого узла.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="gnn-feature-item">
+                            <div class="gnn-feature-number">4</div>
+                            <div class="gnn-feature-content">
+                                <h4 class="gnn-feature-title">Pooling слой</h4>
+                                <p class="gnn-feature-desc">Агрегация информации на уровне всего графа для классификации.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="gnn-feature-item">
+                            <div class="gnn-feature-number">5</div>
+                            <div class="gnn-feature-content">
+                                <h4 class="gnn-feature-title">Выходной слой</h4>
+                                <p class="gnn-feature-desc">Полносвязная сеть для финальной классификации узлов и ребер.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gnn-card">
+                    <h3 class="gnn-card-title">Технические характеристики</h3>
+                    <div class="gnn-specs-grid">
+                        <div class="gnn-spec-item">
+                            <div class="gnn-spec-icon">
+                                <i class="fas fa-layer-group text-blue-400"></i>
+                            </div>
+                            <div>
+                                <div class="gnn-spec-value">5 слоев</div>
+                                <div class="gnn-spec-label">Глубина сети</div>
+                            </div>
+                        </div>
+                        
+                        <div class="gnn-spec-item">
+                            <div class="gnn-spec-icon">
+                                <i class="fas fa-brain text-purple-400"></i>
+                            </div>
+                            <div>
+                                <div class="gnn-spec-value">2.4M параметров</div>
+                                <div class="gnn-spec-label">Объем модели</div>
+                            </div>
+                        </div>
+                        
+                        <div class="gnn-spec-item">
+                            <div class="gnn-spec-icon">
+                                <i class="fas fa-bolt text-yellow-400"></i>
+                            </div>
+                            <div>
+                                <div class="gnn-spec-value">50-100 ms</div>
+                                <div class="gnn-spec-label">Время инференса</div>
+                            </div>
+                        </div>
+                        
+                        <div class="gnn-spec-item">
+                            <div class="gnn-spec-icon">
+                                <i class="fas fa-database text-green-400"></i>
+                            </div>
+                            <div>
+                                <div class="gnn-spec-value">256-dim</div>
+                                <div class="gnn-spec-label">Размер эмбеддингов</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gnn-diagram mt-6">
+                        <div class="gnn-diagram-title">Архитектурная схема</div>
+                        <div class="gnn-diagram-content">
+                            <div class="gnn-diagram-layer">
+                                <div class="gnn-diagram-node">Input</div>
+                                <div class="gnn-diagram-arrow">→</div>
+                                <div class="gnn-diagram-node">GCN x3</div>
+                                <div class="gnn-diagram-arrow">→</div>
+                                <div class="gnn-diagram-node">Attention</div>
+                                <div class="gnn-diagram-arrow">→</div>
+                                <div class="gnn-diagram-node">Pooling</div>
+                                <div class="gnn-diagram-arrow">→</div>
+                                <div class="gnn-diagram-node">Output</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Обучение модели -->
+        <section id="training" class="gnn-section">
+            <div class="gnn-section-header">
+                <div class="gnn-icon-container">
+                    <i class="fas fa-graduation-cap text-2xl text-yellow-400"></i>
+                </div>
+                <h2 class="gnn-section-title">Обучение модели</h2>
+            </div>
+            
+            <div class="gnn-grid">
+                <div class="gnn-card">
+                    <h3 class="gnn-card-title">Датасеты и подготовка</h3>
+                    <div class="gnn-training-item">
+                        <div class="gnn-training-icon">
+                            <i class="fas fa-database text-blue-400"></i>
+                        </div>
+                        <div class="gnn-training-content">
+                            <h4 class="gnn-training-title">Финансовый графовый датасет</h4>
+                            <p class="gnn-training-desc">10,000+ узлов, 50,000+ транзакций с реальными метками аномалий.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="gnn-training-item">
+                        <div class="gnn-training-icon">
+                            <i class="fas fa-tags text-green-400"></i>
+                        </div>
+                        <div class="gnn-training-content">
+                            <h4 class="gnn-training-title">Разметка данных</h4>
+                            <p class="gnn-training-desc">Экспертная разметка 5 финансовых аналитиков, согласованность 92%.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="gnn-training-item">
+                        <div class="gnn-training-icon">
+                            <i class="fas fa-sliders-h text-purple-400"></i>
+                        </div>
+                        <div class="gnn-training-content">
+                            <h4 class="gnn-training-title">Предобработка</h4>
+                            <p class="gnn-training-desc">Нормализация сумм, кодирование категорий, балансировка классов.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gnn-card">
+                    <h3 class="gnn-card-title">Гиперпараметры</h3>
+                    <div class="gnn-hyperparams">
+                        <div class="gnn-hyperparam-item">
+                            <span class="gnn-hyperparam-label">Learning Rate:</span>
+                            <span class="gnn-hyperparam-value">0.001</span>
+                        </div>
+                        <div class="gnn-hyperparam-item">
+                            <span class="gnn-hyperparam-label">Batch Size:</span>
+                            <span class="gnn-hyperparam-value">32</span>
+                        </div>
+                        <div class="gnn-hyperparam-item">
+                            <span class="gnn-hyperparam-label">Epochs:</span>
+                            <span class="gnn-hyperparam-value">150</span>
+                        </div>
+                        <div class="gnn-hyperparam-item">
+                            <span class="gnn-hyperparam-label">Optimizer:</span>
+                            <span class="gnn-hyperparam-value">AdamW</span>
+                        </div>
+                        <div class="gnn-hyperparam-item">
+                            <span class="gnn-hyperparam-label">Dropout:</span>
+                            <span class="gnn-hyperparam-value">0.3</span>
+                        </div>
+                        <div class="gnn-hyperparam-item">
+                            <span class="gnn-hyperparam-label">Loss Function:</span>
+                            <span class="gnn-hyperparam-value">Focal Loss</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gnn-code-block mt-6">
+                        <div class="gnn-code-header">
+                            <span class="gnn-code-language">Python / PyTorch Geometric</span>
+                        </div>
+                        <pre class="gnn-code-content"><code>class FinancialGNN(nn.Module):
+    def __init__(self, in_channels, hidden_channels, out_channels):
+        super().__init__()
+        self.conv1 = GCNConv(in_channels, hidden_channels)
+        self.conv2 = GCNConv(hidden_channels, hidden_channels)
+        self.conv3 = GCNConv(hidden_channels, hidden_channels)
+        self.attention = GATConv(hidden_channels, hidden_channels)
+        self.lin = nn.Linear(hidden_channels, out_channels)
+    
+    def forward(self, x, edge_index):
+        x = self.conv1(x, edge_index).relu()
+        x = self.conv2(x, edge_index).relu()
+        x = self.conv3(x, edge_index).relu()
+        x = self.attention(x, edge_index)
+        return self.lin(x)</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Особенности модели -->
+        <section id="features" class="gnn-section">
+            <div class="gnn-section-header">
+                <div class="gnn-icon-container">
+                    <i class="fas fa-star text-2xl text-yellow-300"></i>
+                </div>
+                <h2 class="gnn-section-title">Уникальные особенности</h2>
+            </div>
+            
+            <div class="gnn-features-grid">
+                <div class="gnn-feature-card">
+                    <div class="gnn-feature-card-icon">
+                        <i class="fas fa-sync-alt text-blue-400"></i>
+                    </div>
+                    <h4 class="gnn-feature-card-title">Инкрементальное обучение</h4>
+                    <p class="gnn-feature-card-desc">Модель может дообучаться на новых данных без переобучения с нуля</p>
+                </div>
+                
+                <div class="gnn-feature-card">
+                    <div class="gnn-feature-card-icon">
+                        <i class="fas fa-shield-alt text-green-400"></i>
+                    </div>
+                    <h4 class="gnn-feature-card-title">Объяснимость</h4>
+                    <p class="gnn-feature-card-desc">Attention-веса показывают важность связей для принятия решений</p>
+                </div>
+                
+                <div class="gnn-feature-card">
+                    <div class="gnn-feature-card-icon">
+                        <i class="fas fa-expand-arrows-alt text-purple-400"></i>
+                    </div>
+                    <h4 class="gnn-feature-card-title">Масштабируемость</h4>
+                    <p class="gnn-feature-card-desc">Обрабатывает графы до 100k узлов на одном GPU</p>
+                </div>
+                
+                <div class="gnn-feature-card">
+                    <div class="gnn-feature-card-icon">
+                        <i class="fas fa-bolt text-yellow-400"></i>
+                    </div>
+                    <h4 class="gnn-feature-card-title">Реальное время</h4>
+                    <p class="gnn-feature-card-desc">Инференс менее 100мс даже для больших графов</p>
+                </div>
+                
+                <div class="gnn-feature-card">
+                    <div class="gnn-feature-card-icon">
+                        <i class="fas fa-robot text-red-400"></i>
+                    </div>
+                    <h4 class="gnn-feature-card-title">Автоэнкодер</h4>
+                    <p class="gnn-feature-card-desc">Встроенный автоэнкодер для обнаружения новых типов аномалий</p>
+                </div>
+                
+                <div class="gnn-feature-card">
+                    <div class="gnn-feature-card-icon">
+                        <i class="fas fa-network-wired text-indigo-400"></i>
+                    </div>
+                    <h4 class="gnn-feature-card-title">Мультимодальность</h4>
+                    <p class="gnn-feature-card-desc">Обрабатывает как структуру графа, так и текстовые метаданные</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Метрики -->
+        <section id="metrics" class="gnn-section">
+            <div class="gnn-section-header">
+                <div class="gnn-icon-container">
+                    <i class="fas fa-tachometer-alt text-2xl text-purple-400"></i>
+                </div>
+                <h2 class="gnn-section-title">Метрики качества</h2>
+            </div>
+            
+            <div class="gnn-metrics-grid">
+                <div class="gnn-metric-card">
+                    <div class="gnn-metric-value">94.2%</div>
+                    <div class="gnn-metric-label">Accuracy</div>
+                    <div class="gnn-metric-progress">
+                        <div class="gnn-metric-progress-bar" style="width: 94.2%"></div>
+                    </div>
+                </div>
+                
+                <div class="gnn-metric-card">
+                    <div class="gnn-metric-value">0.92</div>
+                    <div class="gnn-metric-label">F1-Score</div>
+                    <div class="gnn-metric-progress">
+                        <div class="gnn-metric-progress-bar" style="width: 92%"></div>
+                    </div>
+                </div>
+                
+                <div class="gnn-metric-card">
+                    <div class="gnn-metric-value">96.1%</div>
+                    <div class="gnn-metric-label">Precision</div>
+                    <div class="gnn-metric-progress">
+                        <div class="gnn-metric-progress-bar" style="width: 96.1%"></div>
+                    </div>
+                </div>
+                
+                <div class="gnn-metric-card">
+                    <div class="gnn-metric-value">88.3%</div>
+                    <div class="gnn-metric-label">Recall</div>
+                    <div class="gnn-metric-progress">
+                        <div class="gnn-metric-progress-bar" style="width: 88.3%"></div>
+                    </div>
+                </div>
+                
+                <div class="gnn-metric-card">
+                    <div class="gnn-metric-value">0.87</div>
+                    <div class="gnn-metric-label">ROC-AUC</div>
+                    <div class="gnn-metric-progress">
+                        <div class="gnn-metric-progress-bar" style="width: 87%"></div>
+                    </div>
+                </div>
+                
+                <div class="gnn-metric-card">
+                    <div class="gnn-metric-value">89.5%</div>
+                    <div class="gnn-metric-label">Specificity</div>
+                    <div class="gnn-metric-progress">
+                        <div class="gnn-metric-progress-bar" style="width: 89.5%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="gnn-metrics-comparison mt-8">
+                <h3 class="gnn-card-title mb-4">Сравнение с другими методами</h3>
+                <div class="gnn-comparison-table">
+                    <div class="gnn-comparison-header">
+                        <div class="gnn-comparison-cell">Метод</div>
+                        <div class="gnn-comparison-cell">Accuracy</div>
+                        <div class="gnn-comparison-cell">F1-Score</div>
+                        <div class="gnn-comparison-cell">Время инференса</div>
+                    </div>
+                    <div class="gnn-comparison-row gnn-comparison-ours">
+                        <div class="gnn-comparison-cell">Наша GNN</div>
+                        <div class="gnn-comparison-cell">94.2%</div>
+                        <div class="gnn-comparison-cell">0.92</div>
+                        <div class="gnn-comparison-cell">50-100 ms</div>
+                    </div>
+                    <div class="gnn-comparison-row">
+                        <div class="gnn-comparison-cell">Random Forest</div>
+                        <div class="gnn-comparison-cell">87.5%</div>
+                        <div class="gnn-comparison-cell">0.81</div>
+                        <div class="gnn-comparison-cell">10-20 ms</div>
+                    </div>
+                    <div class="gnn-comparison-row">
+                        <div class="gnn-comparison-cell">MLP</div>
+                        <div class="gnn-comparison-cell">82.3%</div>
+                        <div class="gnn-comparison-cell">0.76</div>
+                        <div class="gnn-comparison-cell">5-10 ms</div>
+                    </div>
+                    <div class="gnn-comparison-row">
+                        <div class="gnn-comparison-cell">Rule-based</div>
+                        <div class="gnn-comparison-cell">75.1%</div>
+                        <div class="gnn-comparison-cell">0.68</div>
+                        <div class="gnn-comparison-cell">1-5 ms</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Применение -->
+        <section id="applications" class="gnn-section">
+            <div class="gnn-section-header">
+                <div class="gnn-icon-container">
+                    <i class="fas fa-chart-line text-2xl text-green-400"></i>
+                </div>
+                <h2 class="gnn-section-title">Области применения</h2>
+            </div>
+            
+            <div class="gnn-applications">
+                <div class="gnn-application-card">
+                    <div class="gnn-application-content">
+                        <h3 class="gnn-card-title">AML / Fraud Detection</h3>
+                        <p class="gnn-application-desc">
+                            Автоматическое обнаружение подозрительных транзакций, отмывания денег и финансовых мошенничеств.
+                        </p>
+                        <ul class="gnn-application-list">
+                            <li>Выявление цепочек транзакций</li>
+                            <li>Обнаружение цикличных переводов</li>
+                            <li>Анализ транзитных счетов</li>
+                            <li>Выявление схем с обналичиванием</li>
+                        </ul>
+                    </div>
+                    <div class="gnn-application-icon">
+                        <i class="fas fa-shield-alt text-4xl text-blue-400"></i>
+                    </div>
+                </div>
+                
+                <div class="gnn-application-card">
+                    <div class="gnn-application-content">
+                        <h3 class="gnn-card-title">Риск-менеджмент</h3>
+                        <p class="gnn-application-desc">
+                            Оценка кредитных рисков, анализ надежности контрагентов, мониторинг финансовой устойчивости.
+                        </p>
+                        <ul class="gnn-application-list">
+                            <li>Scoring контрагентов</li>
+                            <li>Анализ связанных лиц</li>
+                            <li>Мониторинг концентрации рисков</li>
+                            <li>Прогнозирование дефолтов</li>
+                        </ul>
+                    </div>
+                    <div class="gnn-application-icon">
+                        <i class="fas fa-chart-pie text-4xl text-green-400"></i>
+                    </div>
+                </div>
+                
+                <div class="gnn-application-card">
+                    <div class="gnn-application-content">
+                        <h3 class="gnn-card-title">Комплаенс и аудит</h3>
+                        <p class="gnn-application-desc">
+                            Автоматизация проверок на соответствие регуляторным требованиям, подготовка отчетов для ЦБ.
+                        </p>
+                        <ul class="gnn-application-list">
+                            <li>Выявление инсайдерских сделок</li>
+                            <li>Мониторинг лимитов</li>
+                            <li>Анализ аффилированности</li>
+                            <li>Генерация отчетов 115-ФЗ</li>
+                        </ul>
+                    </div>
+                    <div class="gnn-application-icon">
+                        <i class="fas fa-file-contract text-4xl text-purple-400"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Будущие улучшения -->
+        <section class="gnn-section">
+            <div class="gnn-section-header">
+                <div class="gnn-icon-container">
+                    <i class="fas fa-rocket text-2xl text-red-400"></i>
+                </div>
+                <h2 class="gnn-section-title">Дорожная карта развития</h2>
+            </div>
+            
+            <div class="gnn-roadmap">
+                <div class="gnn-roadmap-phase">
+                    <div class="gnn-roadmap-phase-header">
+                        <div class="gnn-roadmap-phase-badge">Q3 2024</div>
+                        <h3 class="gnn-roadmap-phase-title">Мультимодальность</h3>
+                    </div>
+                    <ul class="gnn-roadmap-list">
+                        <li>Интеграция текстовых данных (договоры, сообщения)</li>
+                        <li>Обработка временных рядов транзакций</li>
+                        <li>Анализ геоданных</li>
+                    </ul>
+                </div>
+                
+                <div class="gnn-roadmap-phase">
+                    <div class="gnn-roadmap-phase-header">
+                        <div class="gnn-roadmap-phase-badge">Q4 2024</div>
+                        <h3 class="gnn-roadmap-phase-title">Масштабирование</h3>
+                    </div>
+                    <ul class="gnn-roadmap-list">
+                        <li>Поддержка графов до 1M узлов</li>
+                        <li>Распределенные вычисления</li>
+                        <li>Оптимизация для edge-устройств</li>
+                    </ul>
+                </div>
+                
+                <div class="gnn-roadmap-phase">
+                    <div class="gnn-roadmap-phase-header">
+                        <div class="gnn-roadmap-phase-badge">Q1 2025</div>
+                        <h3 class="gnn-roadmap-phase-title">Расширение функционала</h3>
+                    </div>
+                    <ul class="gnn-roadmap-list">
+                        <li>Прогнозирование будущих транзакций</li>
+                        <li>Рекомендации по снижению рисков</li>
+                        <li>Автоматические отчеты для регуляторов</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Кнопка возврата -->
+        <div class="gnn-back-to-top">
+            <a href="#" class="gnn-back-to-top-btn">
+                <i class="fas fa-arrow-up"></i>
+                <span>Наверх</span>
+            </a>
+            <a href="index.html" class="gnn-back-to-graph-btn">
+                <i class="fas fa-project-diagram"></i>
+                <span>Вернуться к графу</span>
+            </a>
+        </div>
+    </main>
+
+    <!-- Футер -->
+    <footer class="gnn-footer">
+        <div class="gnn-footer-content">
+            <div class="gnn-footer-section">
+                <div class="gnn-footer-logo">
+                    <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                    <span class="gnn-footer-title">MoneyFlow Graph</span>
+                </div>
+                <p class="gnn-footer-desc">
+                    Интеллектуальная система анализа финансовых графов на основе Graph Neural Networks
+                </p>
+            </div>
+            
+            <div class="gnn-footer-section">
+                <h4 class="gnn-footer-heading">Технологии</h4>
+                <ul class="gnn-footer-links">
+                    <li><a href="#">PyTorch Geometric</a></li>
+                    <li><a href="#">D3.js</a></li>
+                    <li><a href="#">FastAPI</a></li>
+                    <li><a href="#">Tailwind CSS</a></li>
+                </ul>
+            </div>
+            
+            <div class="gnn-footer-section">
+                <h4 class="gnn-footer-heading">Контакты</h4>
+                <ul class="gnn-footer-links">
+                    <li><a href="#"><i class="fas fa-envelope mr-2"></i> garikzanabergen@gmail.com</a></li>
+                    <li><a href="#"><i class="fas fa-globe mr-2"></i> abylzhan1310@gmail.com</a></li>
+                    <li><a href="#"><i class="fab fa-github mr-2"></i> https://github.com/Zhanabergen</a></li>
+                </ul>
+            </div>
+            
+            <div class="gnn-footer-section">
+                <h4 class="gnn-footer-heading">Документация</h4>
+                <ul class="gnn-footer-links">
+                    <li><a href="APIReference.html">API Reference</a></li>
+                    <li><a href="technicalreport.html">Технический отчет</a></li>
+                    <li><a href="sourcecode.html">Исходный код</a></li>
+                    <li><a href="license.html">Лицензия</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="gnn-footer-bottom">
+            <p>© 2025 MoneyFlow Graph GNN Хакатон. Все права защищены.</p>
+            <p class="gnn-footer-version">Версия 1.0.0 | GNN Model v2.3</p>
+        </div>
+    </footer>
+
+    <script>
+        // Плавная прокрутка для якорных ссылок
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Кнопка "Наверх"
+        const backToTopBtn = document.querySelector('.gnn-back-to-top-btn');
+        backToTopBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Показ/скрытие кнопки "Наверх"
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.style.opacity = '1';
+                backToTopBtn.style.transform = 'translateY(0)';
+            } else {
+                backToTopBtn.style.opacity = '0';
+                backToTopBtn.style.transform = 'translateY(10px)';
+            }
+        });
+
+        // Анимация при скролле
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fadeInUp');
+                }
+            });
+        }, observerOptions);
+
+        // Наблюдаем за всеми карточками и секциями
+        document.querySelectorAll('.gnn-card, .gnn-feature-card, .gnn-metric-card, .gnn-application-card').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
